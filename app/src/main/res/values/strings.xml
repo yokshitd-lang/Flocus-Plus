@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flocus Plus</string>
+    <string name="notif_channel_name">Focus Timer Alerts</string>
+    <string name="notif_channel_desc">Notifications when focus sprints and breaks finish</string>
+</resources>
