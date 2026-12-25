@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle outer ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,32 A22,22 0 1,1 53.99,32"
+        android:strokeWidth="6"
+        android:strokeColor="#38FFFFFF" />
+    <!-- Active progress arc -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,32 A22,22 0 1,1 35,65"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Clock hands -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,43 L54,54 L62,59"
+        android:strokeWidth="4.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Center golden dot -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M54,50.8 A3.2,3.2 0 1,1 53.99,50.8" />
+    <!-- Sparkle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75,26 L76.7,31 L81.8,32.8 L76.7,34.5 L75,39.6 L73.3,34.5 L68.2,32.8 L73.3,31 Z" />
+</vector>

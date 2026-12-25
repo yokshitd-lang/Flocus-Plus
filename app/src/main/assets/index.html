@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flocus Plus" />
+  <title>Flocus Plus — Aesthetic Focus Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='52%25' stop-color='%239333ea'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='30' fill='url(%23g)'/%3E%3Ccircle cx='60' cy='60' r='34' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='9'/%3E%3Cpath d='M60 26 A34 34 0 1 1 30.5 77' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M60 44 L60 60 L72 67' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='60' cy='60' r='4.5' fill='%23fde047'/%3E%3Cpath d='M92 22 L94.5 29.5 L102 32 L94.5 34.5 L92 42 L89.5 34.5 L82 32 L89.5 29.5 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      background: #0b0d14;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, textarea, select { user-select: text; }
+
+    /* Fluid Responsive Typography across Mobile, Tablet & Laptop */
+    .hero-clock { font-size: clamp(3.3rem, 11vw, 7.25rem); }
+    .hero-timer { font-size: clamp(3.6rem, 12vw, 7.8rem); }
+    .flip-digit-text { font-size: clamp(2.4rem, 7.8vw, 5.2rem); }
+    .flip-card-box {
+      width: clamp(4.8rem, 16vw, 9.5rem);
+      height: clamp(6.1rem, 20vw, 11.5rem);
+    }
+
+    /* Hide scrollbars nicely */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* Safe layer isolation for Android WebView */
+    #bgLayer {
+      isolation: isolate;
+      z-index: 0;
+    }
+    #mainSwipeWorkspace {
+      isolation: isolate;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      z-index: 10;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass {
+      background: linear-gradient(155deg, rgba(20, 23, 36, 0.68), rgba(12, 14, 24, 0.56));
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .glass-strong {
+      background: linear-gradient(160deg, rgba(16, 18, 29, 0.90), rgba(10, 12, 20, 0.86));
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .glass-panel {
+      background: linear-gradient(165deg, rgba(16, 18, 29, 0.95), rgba(11, 13, 21, 0.93));
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.19);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .glass-pill:active { transform: scale(0.97); }
+
+    /* Elevated Timer Stage */
+    .timer-stage {
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11), rgba(15, 18, 30, 0.38) 75%);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .timer-stage.is-running {
+      border-color: rgba(167, 139, 250, 0.48);
+      box-shadow: 0 26px 72px rgba(109, 40, 217, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* Flip Clock Styling */
+    .flip-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(30, 34, 52, 0.92) 0%, rgba(16, 19, 31, 0.95) 50%, rgba(23, 27, 43, 0.93) 50.5%, rgba(12, 14, 24, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.22);
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .flip-card::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.62);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.10);
+      pointer-events: none;
+    }
+
+    .text-glow { text-shadow: 0 4px 28px rgba(0, 0, 0, 0.42); }
+
+    /* Mesh Drift & Pinterest Film Grain */
+    @keyframes meshDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.06) translate3d(-1.5%, 1%, 0); }
+      100% { transform: scale(1.03) translate3d(1.5%, -1%, 0); }
+    }
+    .mesh-animated { animation: meshDrift 18s ease-in-out infinite alternate; }
+    .pinterest-grain {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 0);
+      background-size: 3px 3px;
+      mix-blend-mode: overlay;
+      opacity: 0.22;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0.9; transform: scale(0.97) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Clear Mode */
+    body.clear-mode .chrome-ui { opacity: 0 !important; pointer-events: none !important; }
+    body.clear-mode #clearModeExitBtn { opacity: 1 !important; pointer-events: auto !important; }
+
+    /* Apple Watch Memoji Animations */
+    @keyframes memojiFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(1deg); }
+    }
+    .memoji-live { animation: memojiFloat 4.2s ease-in-out infinite; }
+    @keyframes memojiWink {
+      0%, 100% { transform: scaleY(1); }
+      45%, 55% { transform: scaleY(0.12); }
+    }
+    .memoji-wink-active .memoji-right-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: memojiWink 0.55s ease-in-out 1;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.20);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative select-none">
+
+  <!-- BACKGROUND LAYER -->
+  <div id="bgLayer" class="fixed inset-0 z-0 overflow-hidden transition-all duration-700 bg-slate-950">
+    <div id="bgGradientLayer" class="absolute inset-0 transition-opacity duration-700"></div>
+    <img id="bgImageLayer" class="hidden absolute inset-0 w-full h-full object-cover transition-opacity duration-700" alt="Wallpaper" />
+    <div id="bgYoutubeWrap" class="hidden absolute inset-0 pointer-events-none overflow-hidden">
+      <iframe id="bgYoutubeFrame" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full opacity-95" frameborder="0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <canvas id="bgCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div id="bgGrainOverlay" class="hidden absolute inset-0 pointer-events-none pinterest-grain"></div>
+    <div id="bgDimOverlay" class="absolute inset-0 bg-black transition-opacity duration-300" style="opacity: 0.06;"></div>
+    <div id="bgVignetteOverlay" class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, transparent 62%, rgba(0,0,0,0.22) 100%);"></div>
+  </div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confettiCanvas" class="fixed inset-0 z-50 pointer-events-none"></canvas>
+
+  <!-- CLEAR MODE EXIT BUTTON -->
+  <button id="clearModeExitBtn" onclick="toggleClearMode()" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none glass-pill px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 shadow-lg">
+    <span>👁️ Exit Clear Mode</span>
+  </button>
+
+  <!-- FLOATING PIP MINI TIMER -->
+  <div id="pipFloatingBox" class="hidden fixed bottom-24 right-6 z-40 glass-strong rounded-2xl p-4 w-64 shadow-2xl cursor-move border border-white/20">
+    <div class="flex items-center justify-between mb-1.5">
+      <span id="pipPhaseBadge" class="text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-200">Focus</span>
+      <button type="button" onclick="togglePipWidget(false)" class="text-white/60 hover:text-white text-xs px-1.5 py-0.5 rounded">✕</button>
+    </div>
+    <div id="pipTimeDisplay" class="font-mono text-3xl font-bold tracking-tight text-center my-1">25:00</div>
+    <p id="pipTaskText" class="hidden text-xs text-white/75 truncate text-center mb-2.5 bg-white/5 px-2 py-1 rounded-lg"></p>
+    <div class="flex items-center justify-center gap-2">
+      <button type="button" onclick="toggleTimer()" id="pipStartBtn" class="px-4 py-1.5 rounded-full bg-white text-slate-900 font-semibold text-xs hover:bg-white/90 transition">Start</button>
+      <button type="button" onclick="resetCurrentInterval()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs transition">Reset</button>
+    </div>
+  </div>
+
+  <!-- WELCOME & SIGN-IN GATEWAY -->
+  <div id="authGatewayScreen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xl overflow-y-auto">
+    <div class="glass-strong w-full max-w-4xl rounded-[2rem] overflow-hidden shadow-2xl border border-white/20 animate-pop grid grid-cols-1 lg:grid-cols-12 my-auto">
+
+      <!-- Left Studio Showcase (Desktop/Tablet) -->
+      <div class="hidden lg:flex lg:col-span-5 flex-col justify-between p-7 bg-gradient-to-br from-indigo-600/35 via-purple-700/25 to-slate-950/80 border-r border-white/10 relative overflow-hidden">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <svg viewBox="0 0 120 120" class="w-9 h-9 rounded-xl shadow-lg">
+              <defs><linearGradient id="gwLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4f46e5"/><stop offset="52%" stop-color="#9333ea"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+              <rect width="120" height="120" rx="30" fill="url(#gwLogoGrad)"/>
+              <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="9"/>
+              <path d="M60 26 A34 34 0 1 1 30.5 77" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+              <path d="M60 44 L60 60 L72 67" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="60" cy="60" r="4.5" fill="#fde047"/>
+            </svg>
+            <div>
+              <span class="font-display font-extrabold text-lg tracking-tight">flocus</span>
+              <span class="ml-1.5 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold">Plus</span>
+            </div>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl leading-snug">Your aesthetic desk for deep flow &amp; calm.</h2>
+          <p class="text-xs text-white/75 leading-relaxed">Pomodoro &amp; Animedoro timers, 54 Pinterest &amp; live wallpapers, multi-track rain &amp; cafe soundscapes, Active Recall Flashcards, Watch Memoji studio, and offline friend challenges.</p>
+
+          <div class="p-4 rounded-2xl bg-black/35 border border-white/15 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-200 font-bold">🍅 Focus Sprint</span>
+              <span class="text-emerald-300 font-semibold">● Offline Ready</span>
+            </div>
+            <div class="font-mono text-3xl font-extrabold tracking-tight text-center py-1">25:00</div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-violet-400 to-amber-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-4 text-[11px] text-white/80">
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">🎨 54 Live &amp; Mesh Themes</div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">🃏 Active Recall Cards</div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">🎧 Layered Soundscapes</div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">🏆 Friends Arena Sync</div>
+        </div>
+      </div>
+
+      <!-- Right Sign-In & Profile Gateway -->
+      <div class="lg:col-span-7 p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Offline-First Android App</span>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl">Welcome to Flocus</h1>
+          </div>
+          <button type="button" onclick="enterAppFromGateway()" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">Skip →</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10">
+          <button type="button" id="gwTabSignIn" onclick="setGatewayAuthTab('signin')" class="py-2 rounded-xl bg-white text-slate-950 font-bold text-xs transition">Sign In &amp; Profiles</button>
+          <button type="button" id="gwTabCreate" onclick="setGatewayAuthTab('create')" class="py-2 rounded-xl text-white/75 hover:text-white font-bold text-xs transition">✨ Create New Profile</button>
+        </div>
+
+        <div id="gwSignInPane" class="space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-white/70">Saved Device Profiles</span>
+              <button type="button" onclick="setGatewayAuthTab('create')" class="text-[11px] text-violet-300 hover:underline font-semibold">+ Add Profile</button>
+            </div>
+            <div id="gatewaySavedProfiles" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-28 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="signInWithProvider('Google')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white text-slate-900 font-bold text-xs hover:bg-white/90 transition shadow">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+              <span>Google</span>
+            </button>
+            <button type="button" onclick="signInWithProvider('Apple')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-black/80 hover:bg-black text-white border border-white/20 font-bold text-xs transition">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+              <span>Apple ID</span>
+            </button>
+            <button type="button" onclick="signInWithProvider('GitHub')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-xs transition">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+              <span>GitHub</span>
+            </button>
+            <button type="button" onclick="signInWithProvider('Discord')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-400/30 font-bold text-xs transition">
+              <span>💬 Discord</span>
+            </button>
+          </div>
+
+          <form onsubmit="handleGatewayEmailLogin(event)" class="space-y-2.5 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="gwNameInput" type="text" placeholder="Display Name (e.g. Alex)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+              <input id="gwEmailInput" type="email" placeholder="Email address (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+            </div>
+            <div class="relative">
+              <input id="gwPassInput" type="password" placeholder="Local workspace passcode (optional)" class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+              <button type="button" onclick="toggleGwPasswordVisibility()" id="gwPassToggleBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-white/60 hover:text-white font-semibold">Show</button>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-400 hover:to-indigo-400 font-bold text-xs shadow-lg transition">Sign In &amp; Launch Dashboard →</button>
+          </form>
+        </div>
+
+        <div id="gwCreatePane" class="hidden space-y-3.5">
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <div id="gwMemojiPreview" class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 shadow-lg border border-white/20"></div>
+            <div class="flex-1 space-y-1.5">
+              <p class="text-xs font-bold">Customize Your Watch Memoji</p>
+              <p class="text-[11px] text-white/65">Shuffle looks now or fine-tune hair, glasses, poses &amp; outfits anytime inside your Profile.</p>
+              <button type="button" onclick="shuffleGatewayMemoji()" class="px-3 py-1 rounded-full bg-violet-500/30 hover:bg-violet-500/50 border border-violet-300/30 text-[11px] font-bold">🎲 Shuffle Memoji Look</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-white/70">Your Name</label>
+              <input id="gwNewProfileName" type="text" placeholder="e.g. Aarav" class="mt-1 w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+            </div>
+            <div>
+              <label class="text-[11px] text-white/70">Focus Role</label>
+              <select id="gwNewProfileRole" class="mt-1 w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs focus:outline-none">
+                <option value="Deep Work Scholar">Deep Work Scholar</option>
+                <option value="Exam Prep Sprinter">Exam Prep Sprinter</option>
+                <option value="Midnight Coder">Midnight Coder</option>
+                <option value="Creative Builder">Creative Builder</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] text-white/70">Daily Focus Goal (minutes)</label>
+            <input id="gwNewProfileGoal" type="number" min="15" max="720" value="90" class="mt-1 w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+          </div>
+
+          <button type="button" onclick="createProfileFromGateway()" class="w-full py-3 rounded-full bg-white text-slate-950 hover:bg-white/90 font-extrabold text-xs shadow-lg transition">Create Profile &amp; Enter Flocus ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="chrome-ui fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-6 pt-3 sm:pt-4 pb-2 transition-opacity duration-300">
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="switchWorkspaceMode('home')" class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 shadow-md" title="Flocus Home">
+        <svg viewBox="0 0 120 120" class="w-5 h-5 rounded-md shrink-0">
+          <defs><linearGradient id="topLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4f46e5"/><stop offset="52%" stop-color="#9333ea"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+          <rect width="120" height="120" rx="30" fill="url(#topLogoGrad)"/>
+          <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="9"/>
+          <path d="M60 26 A34 34 0 1 1 30.5 77" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M60 44 L60 60 L72 67" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="60" r="4.5" fill="#fde047"/>
+        </svg>
+        <span class="font-display font-extrabold text-sm tracking-tight">flocus</span>
+        <span class="hidden sm:inline-block text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold">Plus</span>
+      </button>
+
+      <button type="button" onclick="openPanel('statsPanel')" class="glass-pill px-2.5 py-1.5 rounded-full flex items-center gap-2 text-xs" title="Daily Goal Progress">
+        <div class="relative w-5 h-5 flex items-center justify-center">
+          <svg class="w-5 h-5 -rotate-90" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3"></circle>
+            <circle id="topDailyGoalRing" cx="12" cy="12" r="9" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"></circle>
+          </svg>
+        </div>
+        <span id="topDailyGoalText" class="font-mono font-bold text-[11px]">0/60m</span>
+      </button>
+
+      <button type="button" onclick="openPanel('settingsPanel')" id="topMilestonePill" class="hidden sm:flex glass-pill px-2.5 py-1.5 rounded-full items-center gap-1.5 text-[11px] font-bold text-amber-200" title="Target Exam / Milestone Countdown">
+        <span>⏳</span>
+        <span id="topMilestoneText">Final Exams • 85d</span>
+      </button>
+
+      <span id="offlineStatusPill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass text-[11px] font-semibold text-emerald-300">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Offline Ready
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button type="button" onclick="openPanel('statsPanel')" class="glass-pill px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5" title="Focus Streak & Stats">
+        <span>🔥</span>
+        <span id="topStreakCount">0d</span>
+      </button>
+
+      <button type="button" onclick="openPanel('competePanel')" class="glass-pill px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5" title="Friends Arena">
+        <span>🏆</span>
+        <span class="hidden md:inline">Compete</span>
+      </button>
+
+      <button type="button" onclick="toggleFullScreen()" class="hidden sm:flex glass-pill w-8 h-8 rounded-full items-center justify-center text-xs" title="Toggle Fullscreen (F)">⛶</button>
+
+      <button type="button" onclick="openPanel('profilePanel')" class="glass-pill pl-1.5 pr-2.5 py-1 rounded-full flex items-center gap-2" title="Profile & Watch Memoji Studio">
+        <div id="topProfileAvatar" class="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center text-xs font-bold bg-violet-500"></div>
+        <span id="topProfileName" class="text-xs font-semibold max-w-[82px] truncate hidden sm:inline">Friend</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CENTER WORKSPACE -->
+  <main id="mainSwipeWorkspace" class="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 pb-24 overflow-y-auto no-scrollbar">
+
+    <!-- MODE 1: HOME DASHBOARD -->
+    <section id="viewHome" class="w-full max-w-3xl flex flex-col items-center text-center space-y-4 sm:space-y-5 animate-pop">
+      <button type="button" onclick="openPanel('profilePanel')" class="glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-left">
+        <div id="homeMemojiBadge" class="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-white/25"></div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="homeDateLabel" class="text-[11px] font-semibold text-white/80">Friday, Dec 25</span>
+            <span class="text-white/35">•</span>
+            <span id="homeRolePill" class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Deep Work Scholar</span>
+          </div>
+          <p id="homeMissionLine" class="text-[11px] text-white/65 truncate max-w-[230px] sm:max-w-sm">Stay consistent, protect your focus blocks.</p>
+        </div>
+      </button>
+
+      <div class="space-y-1">
+        <h1 id="homeClock" class="hero-clock font-display font-extrabold tracking-tight leading-none text-glow">09:33</h1>
+        <p id="homeGreeting" class="text-lg sm:text-2xl font-semibold text-white/95 text-glow">Good evening, Friend.</p>
+      </div>
+
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-left">
+        <button type="button" onclick="openPanel('statsPanel')" class="glass p-3.5 rounded-2xl hover:bg-white/10 transition space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-white/70 font-semibold">
+            <span>🎯 Daily Goal</span>
+            <span id="homeGoalPctText" class="font-mono font-bold text-violet-300">0%</span>
+          </div>
+          <div class="font-display font-extrabold text-base sm:text-lg" id="homeGoalStatText">0 / 60 mins</div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="homeGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </button>
+
+        <button type="button" onclick="openPanel('tasksPanel')" class="glass p-3.5 rounded-2xl hover:bg-white/10 transition space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-white/70 font-semibold">
+            <span>📌 Next Priority</span>
+            <span id="homeTasksCountBadge" class="text-emerald-300 font-bold">1 open</span>
+          </div>
+          <p id="homeTopTaskTitle" class="font-semibold text-sm truncate">🎯 Complete Deep Work Sprint</p>
+          <p class="text-[11px] text-white/55">Tap for tasks &amp; daily rituals →</p>
+        </button>
+
+        <button type="button" onclick="openPanel('flashcardsPanel')" class="glass p-3.5 rounded-2xl hover:bg-white/10 transition space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-white/70 font-semibold">
+            <span>🃏 Active Recall</span>
+            <span id="homeCardsMasteredBadge" class="text-amber-300 font-bold">0/3 mastered</span>
+          </div>
+          <p id="homeNextCardPreview" class="font-semibold text-sm truncate">State Ohm’s Law formula</p>
+          <p class="text-[11px] text-white/55">Tap to quiz flashcards →</p>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" onclick="quickLaunchFlow('pomodoro', 25)" class="glass-pill px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">⚡ 25m Pomodoro</button>
+        <button type="button" onclick="quickLaunchFlow('animedoro', 50)" class="glass-pill px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">🧠 50m Deep Work</button>
+        <button type="button" onclick="quickLaunchSoundscapePreset()" class="glass-pill px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">🌧️ Rainy Cabin Mix</button>
+        <button type="button" onclick="openPanel('flashcardsPanel')" class="glass-pill px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">🃏 Quick Quiz</button>
+      </div>
+
+      <div id="homeQuoteCard" class="glass max-w-xl w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left">
+        <p id="homeQuoteText" class="text-xs sm:text-sm text-white/90 italic leading-relaxed">“Discipline is choosing between what you want now and what you want most.”</p>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="copyActiveQuote()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Copy Quote">📋</button>
+          <button type="button" onclick="cycleQuote()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Next Quote">↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: FOCUS TIMER DASHBOARD -->
+    <section id="viewFocus" class="hidden w-full max-w-2xl flex-col items-center text-center space-y-3.5 sm:space-y-4 animate-pop">
+      <div class="flex items-center justify-start sm:justify-center gap-1.5 w-full overflow-x-auto no-scrollbar py-0.5" data-no-swipe="true">
+        <button type="button" data-method="pomodoro" onclick="setTimerMethod('pomodoro')" class="method-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 shrink-0 transition">Pomodoro</button>
+        <button type="button" data-method="animedoro" onclick="setTimerMethod('animedoro')" class="method-btn px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill shrink-0">Animedoro</button>
+        <button type="button" data-method="5217" onclick="setTimerMethod('5217')" class="method-btn px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill shrink-0">52/17</button>
+        <button type="button" data-method="countdown" onclick="setTimerMethod('countdown')" class="method-btn px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill shrink-0">Countdown</button>
+        <button type="button" data-method="stopwatch" onclick="setTimerMethod('stopwatch')" class="method-btn px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill shrink-0">Stopwatch</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 max-w-full">
+        <div id="subjectTagsRow" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full" data-no-swipe="true"></div>
+        <div id="tallyIconsRow" class="flex items-center gap-1 px-2.5 py-1 rounded-full glass text-xs"></div>
+      </div>
+
+      <div id="focusTimerStage" class="timer-stage w-full rounded-[2rem] px-4 sm:px-8 py-5 sm:py-7 space-y-4">
+        <div class="flex items-center justify-center gap-1.5">
+          <button type="button" data-phase="focus" onclick="switchTimerPhase('focus')" class="phase-btn px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white">Focus</button>
+          <button type="button" data-phase="shortBreak" onclick="switchTimerPhase('shortBreak')" class="phase-btn px-3 py-1 rounded-full text-xs font-semibold text-white/70 hover:text-white">Short Break</button>
+          <button type="button" data-phase="longBreak" onclick="switchTimerPhase('longBreak')" class="phase-btn px-3 py-1 rounded-full text-xs font-semibold text-white/70 hover:text-white">Long Break</button>
+        </div>
+
+        <div id="standardTimerDisplay" class="hero-timer font-mono font-extrabold tracking-tight leading-none text-glow">25:00</div>
+
+        <div id="flipTimerDisplay" class="hidden flex items-center justify-center gap-2.5 sm:gap-4 my-1">
+          <div class="flip-card flip-card-box flex items-center justify-center">
+            <span id="flipMinutes" class="flip-digit-text font-mono font-extrabold">25</span>
+          </div>
+          <span class="text-3xl sm:text-5xl font-bold text-white/50">:</span>
+          <div class="flip-card flip-card-box flex items-center justify-center">
+            <span id="flipSeconds" class="flip-digit-text font-mono font-extrabold">00</span>
+          </div>
+        </div>
+
+        <div class="max-w-md mx-auto w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="timerProgressFill" class="h-full rounded-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button type="button" id="primaryStartBtn" onclick="toggleTimer()" class="px-8 py-3 rounded-full bg-white text-slate-950 font-extrabold text-sm sm:text-base shadow-xl hover:bg-white/90 active:scale-95 transition">Start</button>
+          <button type="button" onclick="addExtraMinutes(5)" class="glass-pill px-3.5 py-3 rounded-full text-xs sm:text-sm font-bold" title="Add 5 Minutes">+5m</button>
+          <button type="button" onclick="resetCurrentInterval()" class="glass-pill px-4 py-3 rounded-full text-xs sm:text-sm font-bold" title="Reset Interval">↻ Reset</button>
+          <button type="button" onclick="skipCurrentInterval()" class="glass-pill px-4 py-3 rounded-full text-xs sm:text-sm font-bold" title="Skip to Next Phase">⏭ Skip</button>
+          <button type="button" onclick="togglePipWidget()" class="glass-pill px-3.5 py-3 rounded-full text-xs sm:text-sm font-bold" title="Floating Mini Timer">⧉ PiP</button>
+          <button type="button" id="endSessionBtn" onclick="endActiveSession()" class="hidden px-4 py-3 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/35 text-emerald-200 text-xs sm:text-sm font-bold">✓ End Session</button>
+        </div>
+      </div>
+
+      <div onclick="openPanel('tasksPanel')" class="glass w-full max-w-lg px-4 py-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer hover:bg-white/10 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-200 font-bold shrink-0">Priority</span>
+          <span id="pinnedPriorityText" class="text-xs sm:text-sm font-semibold truncate">🎯 Complete Deep Work Sprint</span>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); completePinnedTask();" class="px-3 py-1 rounded-full bg-white/15 hover:bg-emerald-500/40 text-xs font-bold shrink-0">Done ✓</button>
+      </div>
+
+      <p id="focusQuoteText" class="text-xs text-white/70 italic max-w-md">“Small daily improvements over time lead to stunning results.”</p>
+    </section>
+
+    <!-- MODE 3: AMBIENT & BREATHING MODE -->
+    <section id="viewAmbient" class="hidden w-full max-w-xl flex-col items-center text-center space-y-5 animate-pop">
+      <div class="glass px-6 py-5 rounded-3xl space-y-3 w-full">
+        <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">🌿 Ambient Sanctuary</span>
+        <div id="ambientMiniTimer" class="font-mono text-4xl sm:text-5xl font-extrabold">25:00</div>
+        <p class="text-xs text-white/75">Unwind with layered rain, cafe ambience, lo-fi beats, or a 30-second box breathing reset.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button type="button" onclick="toggleTimer()" id="ambientStartBtn" class="px-5 py-2 rounded-full bg-white text-slate-950 font-bold text-xs">Start / Pause</button>
+          <button type="button" onclick="openPanel('soundsPanel')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold">🎧 Soundscapes</button>
+          <button type="button" onclick="toggleBoxBreathing()" id="breathingToggleBtn" class="glass-pill px-4 py-2 rounded-full text-xs font-bold">🌬️ Box Breathing</button>
+        </div>
+
+        <div id="boxBreathingWidget" class="hidden pt-4 pb-2 space-y-3 border-t border-white/10 mt-3">
+          <div id="breathingCircle" class="w-28 h-28 mx-auto rounded-full bg-gradient-to-tr from-emerald-400/35 to-cyan-400/35 border-2 border-emerald-300/70 flex items-center justify-center transition-transform duration-1000 shadow-lg">
+            <span id="breathingPhaseLabel" class="font-display font-extrabold text-sm text-emerald-100">Inhale 4s</span>
+          </div>
+          <p class="text-[11px] text-white/65">Follow the circle: Inhale 4s • Hold 4s • Exhale 4s • Hold 4s</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM DOCK BAR -->
+  <nav class="chrome-ui fixed bottom-0 left-0 right-0 z-30 px-3 sm:px-6 pb-3 sm:pb-4 pt-2 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="pointer-events-auto glass rounded-full p-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="openPanel('themesPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Themes & Wallpapers">
+        <span>🎨</span><span class="hidden md:inline">Themes</span>
+      </button>
+      <button type="button" onclick="openPanel('soundsPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Soundscape Mixer">
+        <span>🎧</span><span class="hidden md:inline">Sounds</span>
+      </button>
+      <button type="button" onclick="openPanel('musicPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Music & Streams">
+        <span>🎵</span><span class="hidden md:inline">Music</span>
+      </button>
+      <button type="button" onclick="openPanel('tasksPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Tasks & Daily Rituals">
+        <span>✅</span><span class="hidden md:inline">Tasks</span>
+      </button>
+      <button type="button" onclick="openPanel('flashcardsPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Active Recall Flashcards">
+        <span>🃏</span><span class="hidden md:inline">Cards</span>
+      </button>
+      <button type="button" onclick="openPanel('notesPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="Notepad">
+        <span>📝</span><span class="hidden lg:inline">Notes</span>
+      </button>
+      <button type="button" onclick="openPanel('goatPanel')" class="px-3 py-2 rounded-full hover:bg-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0" title="GOAT Motivation">
+        <span>🐐</span><span class="hidden lg:inline">GOAT</span>
+      </button>
+      <button type="button" onclick="toggleClearMode()" class="px-2.5 py-2 rounded-full hover:bg-white/15 text-xs font-bold shrink-0" title="Clear Mode (C)">👁️</button>
+      <button type="button" onclick="openPanel('settingsPanel')" class="px-2.5 py-2 rounded-full hover:bg-white/15 text-xs font-bold shrink-0" title="Settings">⚙️</button>
+    </div>
+
+    <div class="pointer-events-auto glass rounded-full p-1 flex items-center gap-1 shrink-0">
+      <button type="button" data-mode="home" onclick="switchWorkspaceMode('home')" class="mode-pill px-3 py-2 rounded-full text-xs font-bold bg-white text-slate-950 transition">🏠 <span class="hidden sm:inline">Home</span></button>
+      <button type="button" data-mode="focus" onclick="switchWorkspaceMode('focus')" class="mode-pill px-3 py-2 rounded-full text-xs font-bold text-white/80 hover:text-white transition">💡 <span class="hidden sm:inline">Focus</span></button>
+      <button type="button" data-mode="ambient" onclick="switchWorkspaceMode('ambient')" class="mode-pill px-3 py-2 rounded-full text-xs font-bold text-white/80 hover:text-white transition">🌿 <span class="hidden sm:inline">Ambient</span></button>
+    </div>
+  </nav>
+
+  <!-- PANEL BACKDROP -->
+  <div id="panelBackdrop" onclick="closeAllPanels()" class="hidden fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px]"></div>
+
+  <!-- 1. THEMES & WALLPAPERS PANEL -->
+  <aside id="themesPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[440px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Themes &amp; Wallpapers</h2>
+        <p class="text-[11px] text-white/60">Per-mode memory • 54 Pinterest Mesh &amp; Live Worlds</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex items-center gap-1.5 py-3 overflow-x-auto no-scrollbar">
+      <button type="button" data-tcat="all" onclick="filterThemes('all')" class="tcat-btn px-3 py-1 rounded-full bg-white text-slate-950 text-xs font-bold shrink-0">All (54)</button>
+      <button type="button" data-tcat="gradient" onclick="filterThemes('gradient')" class="tcat-btn px-3 py-1 rounded-full bg-white/10 text-xs font-bold shrink-0">✨ Aesthetic Mesh (30)</button>
+      <button type="button" data-tcat="animated" onclick="filterThemes('animated')" class="tcat-btn px-3 py-1 rounded-full bg-white/10 text-xs font-bold shrink-0">🌌 Animated (12)</button>
+      <button type="button" data-tcat="scenic" onclick="filterThemes('scenic')" class="tcat-btn px-3 py-1 rounded-full bg-white/10 text-xs font-bold shrink-0">🏔️ Scenic (12)</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 pr-1">
+      <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Wallpaper Dimness</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setWallpaperDim(0)" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[10px] font-bold">☀️ Full Vivid (0%)</button>
+            <span id="dimValueLabel" class="font-mono text-xs text-white/75">6%</span>
+          </div>
+        </div>
+        <input id="dimRangeInput" type="range" min="0" max="75" value="6" oninput="setWallpaperDim(this.value)" class="w-full" />
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-semibold">Pinterest Film Grain Texture</span>
+          <input id="grainToggleInput" type="checkbox" onchange="toggleGrainTexture(this.checked)" class="w-4 h-4 accent-violet-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <label class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-center text-xs font-bold cursor-pointer">
+            🖼️ Upload Image
+            <input type="file" accept="image/*" onchange="handleCustomWallpaperUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="promptYoutubeTheme()" class="py-2 px-3 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/30 text-xs font-bold">▶️ YouTube Bg</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. MULTI-TRACK SOUNDSCAPE MIXER PANEL -->
+  <aside id="soundsPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[410px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Ambient Soundscapes</h2>
+        <p class="text-[11px] text-white/60">Layer rain, cafe &amp; stereo 40Hz focus noise offline</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="stopAllSounds()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">Mute All</button>
+        <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar border-b border-white/10">
+      <button type="button" onclick="applySoundPreset('rainy_cabin')" class="px-3 py-1.5 rounded-full bg-violet-500/25 hover:bg-violet-500/40 border border-violet-300/25 text-[11px] font-bold shrink-0">🌧️ Rainy Cabin</button>
+      <button type="button" onclick="applySoundPreset('tokyo_cafe')" class="px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-300/25 text-[11px] font-bold shrink-0">☕ Tokyo Cafe</button>
+      <button type="button" onclick="applySoundPreset('gamma_lock')" class="px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-300/25 text-[11px] font-bold shrink-0">🧠 40Hz Deep Focus</button>
+    </div>
+
+    <div id="soundscapesList" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 py-3 pr-1"></div>
+  </aside>
+
+  <!-- 3. MUSIC & STREAMING PLAYER PANEL -->
+  <aside id="musicPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Focus Music &amp; Streams</h2>
+        <p class="text-[11px] text-white/60">Curated playlists + Spotify / YouTube / SoundCloud</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-3 py-3 pr-1">
+      <div class="flex gap-2">
+        <input id="customStreamUrlInput" type="url" placeholder="Paste Spotify, YouTube, or SoundCloud URL..." class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <button type="button" onclick="loadCustomMusicStream()" class="px-3.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-xs font-bold">Load</button>
+      </div>
+
+      <div id="musicEmbedContainer" class="rounded-2xl overflow-hidden bg-black/40 border border-white/10 min-h-[160px] flex items-center justify-center">
+        <iframe id="musicPlayerFrame" class="w-full h-44" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0" frameborder="0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-white/60">Pinned Playlists</p>
+        <div id="pinnedPlaylistsList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 4. PRIORITY TASKS & DAILY RITUALS PANEL -->
+  <aside id="tasksPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Priorities &amp; Daily Rituals</h2>
+        <p id="taskWorkloadSummary" class="text-[11px] text-white/60">0 tasks • 0m estimated</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <form onsubmit="addNewTask(event)" class="py-3 space-y-2 border-b border-white/10">
+      <div class="flex gap-2">
+        <input id="newTaskEmoji" type="text" value="🎯" maxlength="2" class="w-11 text-center py-2 rounded-xl bg-white/10 border border-white/15 text-sm" />
+        <input id="newTaskTitle" type="text" placeholder="What is your #1 priority?" required class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <input id="newTaskMins" type="number" min="1" max="300" value="25" class="w-16 px-2 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-center" title="ETA minutes" />
+      </div>
+      <button type="submit" class="w-full py-2 rounded-xl bg-white text-slate-950 font-bold text-xs hover:bg-white/90">+ Add Focus Priority</button>
+    </form>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
+      <div id="tasksListContainer" class="space-y-2"></div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-300">✨ Daily Repeating Rituals</p>
+          <span class="text-[10px] text-white/55">Auto-resets daily</span>
+        </div>
+        <form onsubmit="addDailyHabit(event)" class="flex gap-1.5">
+          <input id="newHabitInput" type="text" placeholder="Add daily ritual (e.g. Revision)..." class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">+</button>
+        </form>
+        <div id="dailyHabitsList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 5. ACTIVE RECALL FLASHCARDS PANEL -->
+  <aside id="flashcardsPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[440px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">🃏 Active Recall Flashcards</h2>
+        <p id="flashcardProgressText" class="text-[11px] text-white/60">Card 1 of 3 • 0 mastered</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
+      <div onclick="flipActiveFlashcard()" id="flashcardStage" class="min-h-[210px] p-5 rounded-3xl bg-gradient-to-br from-violet-600/25 via-indigo-900/50 to-slate-950 border border-white/20 flex flex-col justify-between cursor-pointer hover:border-violet-300/50 transition shadow-xl">
+        <div class="flex items-center justify-between text-[10px] uppercase tracking-widest font-bold">
+          <span id="fcSideBadge" class="px-2.5 py-1 rounded-full bg-violet-500/30 text-violet-200">QUESTION</span>
+          <span id="fcSubjectBadge" class="text-white/65">📚 Study</span>
+        </div>
+
+        <div class="my-4 text-center space-y-2">
+          <p id="fcCardBodyText" class="font-display font-bold text-base sm:text-lg leading-relaxed">State Ohm’s Law formula and SI unit of resistance.</p>
+          <p class="text-[11px] text-white/50">Tap card to flip answer ↻</p>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-white/60">
+          <span id="fcMasteredTag">Status: Learning</span>
+          <button type="button" onclick="event.stopPropagation(); deleteCurrentFlashcard();" class="text-rose-300/80 hover:text-rose-300">Delete</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="prevFlashcard()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">← Prev</button>
+        <button type="button" onclick="markFlashcardStatus(false)" class="py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/30 text-amber-200 text-xs font-bold">↻ Review Again</button>
+        <button type="button" onclick="markFlashcardStatus(true)" class="py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/35 text-emerald-200 text-xs font-bold">✓ Mastered</button>
+      </div>
+
+      <form onsubmit="addNewFlashcard(event)" class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-violet-300">+ Create New Study Card</p>
+        <input id="fcNewQuestion" type="text" required placeholder="Question / Prompt..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <input id="fcNewAnswer" type="text" required placeholder="Answer / Formula..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <button type="submit" class="w-full py-2 rounded-xl bg-white text-slate-950 font-bold text-xs hover:bg-white/90">Save Card to Deck</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- 6. NOTEPAD & WORD COUNTER PANEL -->
+  <aside id="notesPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Scratchpad &amp; Notes</h2>
+        <p id="notesWordCount" class="text-[11px] text-white/60">0 words • 0 chars • Auto-saved offline</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+    <textarea id="notepadTextarea" oninput="handleNotesInput(this.value)" placeholder="Jot down study formulas, brain-dumps, or session takeaways..." class="flex-1 mt-3 w-full p-4 rounded-2xl bg-white/5 border border-white/10 text-sm leading-relaxed resize-none focus:outline-none focus:border-violet-400"></textarea>
+  </aside>
+
+  <!-- 7. GOAT MOTIVATION HUB -->
+  <aside id="goatPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[430px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">🐐 GOAT Mentality Hub</h2>
+        <p class="text-[11px] text-white/60">High-drive mindset boosts between sprints</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-3.5 py-3 pr-1">
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/20 via-orange-500/15 to-violet-500/20 border border-amber-300/25 space-y-2">
+        <span id="goatMantraTag" class="text-[10px] uppercase tracking-widest font-bold text-amber-300">CHAMPION MINDSET</span>
+        <p id="goatMantraText" class="font-display font-bold text-base leading-snug">“Rest at the end, not in the middle.”</p>
+        <p id="goatMantraAuthor" class="text-xs text-white/70">— Kobe Bryant</p>
+      </div>
+
+      <div id="goatReelCard" class="rounded-3xl overflow-hidden bg-gradient-to-b from-amber-500/25 via-slate-900/95 to-black border border-amber-300/25 p-5 flex flex-col justify-between min-h-[250px] relative shadow-xl">
+        <div class="flex items-center justify-between text-[10px] uppercase tracking-widest font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200">🔥 Offline GOAT Reel</span>
+          <span id="goatReelCounter" class="font-mono text-white/65">1 / 8</span>
+        </div>
+
+        <div class="my-4 text-center space-y-2.5">
+          <div id="goatReelIcon" class="text-5xl mx-auto drop-shadow-lg">🐍</div>
+          <h3 id="goatReelHeadline" class="font-display font-extrabold text-lg text-white">Outwork Everybody Quietly</h3>
+          <p id="goatReelDrill" class="text-xs text-amber-100/85 leading-relaxed max-w-xs mx-auto">Silence notifications, start a 25m sprint, and finish the hardest task first.</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="goatReelProgress" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 12.5%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-white/60">
+            <span>⚡ 60s Sprint Ignition</span>
+            <span id="goatReelBadge">🏆 +100% Focus Drive</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" onclick="nextGoatBoost()" class="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-lg transition">Next Boost ⚡</button>
+        <button type="button" onclick="triggerGoatHypePulse()" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">🔊 Hype Pulse</button>
+        <button type="button" onclick="openGoatExternal()" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">YouTube ↗</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 8. STATS, STREAK HEATMAP & SESSION LOG PANEL -->
+  <aside id="statsPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[440px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Focus Analytics &amp; Score</h2>
+        <p class="text-[11px] text-white/60">28-day consistency, session log &amp; wellness score</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-white/60 uppercase">Today</p>
+          <p id="statTodayMins" class="font-mono font-extrabold text-lg text-violet-300">0m</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-white/60 uppercase">Streak</p>
+          <p id="statStreakDays" class="font-mono font-extrabold text-lg text-amber-300">🔥 0d</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-white/60 uppercase">Focus Score</p>
+          <p id="statFocusScore" class="font-mono font-extrabold text-lg text-emerald-300">0/100</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">28-Day Consistency Heatmap</span>
+          <span class="text-[10px] text-white/55">Less ■■■■ More</span>
+        </div>
+        <div id="streakHeatmapGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <p class="text-xs font-bold">Subject Focus Breakdown</p>
+        <div id="subjectBreakdownBars" class="space-y-2"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <p class="text-xs font-bold">📜 Recent Completed Sprints</p>
+        <div id="recentSessionsLogList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 9. FRIENDS ARENA & VISUAL CHALLENGE CARD PANEL -->
+  <aside id="competePanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[440px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">🏆 Friends Arena</h2>
+        <p class="text-[11px] text-white/60">Offline challenge codes &amp; weekly leaderboard</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-3.5 py-3 pr-1">
+      <div class="flex gap-2">
+        <button type="button" onclick="copyMyChallengeCode()" class="flex-1 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 font-bold text-xs">📤 Share Score Code</button>
+        <button type="button" onclick="toggleChallengeCardPreview()" class="px-3.5 py-2.5 rounded-xl bg-amber-400/20 border border-amber-300/35 text-amber-200 font-bold text-xs">🪪 Card</button>
+      </div>
+
+      <div id="visualChallengeCardBox" class="hidden p-4 rounded-2xl bg-gradient-to-br from-indigo-600/40 via-purple-700/35 to-slate-900 border border-white/20 space-y-3">
+        <div class="flex items-center gap-3">
+          <div id="cardMemojiSlot" class="w-14 h-14 rounded-2xl overflow-hidden border border-white/25 shrink-0"></div>
+          <div>
+            <p id="cardPlayerName" class="font-display font-extrabold text-base">Friend</p>
+            <p id="cardPlayerStats" class="text-xs text-white/80">Weekly: 0m • Streak: 0d • Score: 0</p>
+          </div>
+        </div>
+        <button type="button" onclick="downloadChallengeCardPng()" class="w-full py-2 rounded-xl bg-white text-slate-950 font-bold text-xs">⬇ Save Challenge Card PNG</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="friendCodeInput" type="text" placeholder="Paste friend's FLOCUS:... code" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <button type="button" onclick="importFriendChallengeCode()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs">Sync</button>
+      </div>
+
+      <div id="friendsLeaderboardList" class="space-y-2"></div>
+    </div>
+  </aside>
+
+  <!-- 10. PROFILE & APPLE WATCH MEMOJI STUDIO PANEL -->
+  <aside id="profilePanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[460px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Profile &amp; Watch Memoji</h2>
+        <p class="text-[11px] text-white/60">Customize your portrait, daily goal &amp; device profiles</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openAuthGatewayFromProfile()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold">Sign Out</button>
+        <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
+      <div class="p-4 rounded-3xl bg-gradient-to-b from-slate-800/80 to-slate-950/90 border border-white/15 flex items-center gap-4">
+        <div onclick="triggerMemojiWink()" class="relative w-28 h-32 rounded-[1.75rem] bg-black border-[3px] border-slate-400/70 shadow-2xl p-2 flex flex-col justify-between cursor-pointer shrink-0" title="Tap Memoji to wink!">
+          <div class="flex items-center justify-between text-[9px] font-mono text-white/80 px-1">
+            <span id="watchFaceStatusPill" class="text-emerald-300 font-bold">⚡ READY</span>
+            <span id="watchFaceClock">09:33</span>
+          </div>
+          <div id="watchMemojiContainer" class="w-20 h-20 mx-auto rounded-2xl overflow-hidden memoji-live"></div>
+          <div class="text-[9px] text-center font-bold text-amber-300" id="watchFaceStreak">🔥 0d Streak</div>
+        </div>
+
+        <div class="flex-1 space-y-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="randomizeWatchMemoji()" class="px-3 py-1.5 rounded-full bg-violet-500 hover:bg-violet-400 text-[11px] font-bold">🎲 Randomize</button>
+            <button type="button" onclick="downloadAvatarPng()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold">⬇ PNG</button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="applyAvatarPreset('goat')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">🐐 GOAT</button>
+            <button type="button" onclick="applyAvatarPreset('coder')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">💻 Coder</button>
+            <button type="button" onclick="applyAvatarPreset('scholar')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">📚 Scholar</button>
+            <button type="button" onclick="applyAvatarPreset('cyber')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">⚡ Cyber</button>
+          </div>
+          <label class="inline-block px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">
+            📷 Upload Photo
+            <input type="file" accept="image/*" onchange="handleAvatarPhotoUpload(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div id="memojiControlsGrid" class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5 text-xs"></div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-white/65">Dashboard Name</label>
+            <input id="profileNameInput" type="text" oninput="updateProfileFields()" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-white/65">Daily Goal (mins)</label>
+            <input id="profileDailyGoalInput" type="number" min="15" max="720" oninput="updateProfileFields()" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-white/65">Focus Mission / Bio</label>
+          <input id="profileBioInput" type="text" oninput="updateProfileFields()" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs" />
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-violet-300">👥 Separate Device Profiles</p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="triggerFactoryReset()" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[11px] font-bold">🔄 Reset App</button>
+            <button type="button" onclick="createNewSeparateProfile()" class="px-2.5 py-1 rounded-full bg-violet-500 hover:bg-violet-400 text-[11px] font-bold">+ New Profile</button>
+          </div>
+        </div>
+        <div id="profilesListContainer" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 11. SETTINGS, EXAM COUNTDOWN & BACKUP PANEL -->
+  <aside id="settingsPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[430px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">Timer &amp; App Settings</h2>
+        <p class="text-[11px] text-white/60">Durations, exam countdown, flip clock &amp; backup</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-violet-300">⏱️ Timer Durations (Minutes)</p>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="text-white/70">Focus Interval</label>
+            <input id="setFocusMins" type="number" min="1" max="180" value="25" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+          <div>
+            <label class="text-white/70">Short Break</label>
+            <input id="setShortMins" type="number" min="1" max="60" value="5" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+          <div>
+            <label class="text-white/70">Long Break / Watch</label>
+            <input id="setLongMins" type="number" min="1" max="90" value="15" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+          <div>
+            <label class="text-white/70">Countdown</label>
+            <input id="setCountdownMins" type="number" min="1" max="240" value="30" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5 text-xs">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-300">⏳ Target Exam / Milestone Countdown</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-white/70">Event Title</label>
+            <input id="setMilestoneTitle" type="text" placeholder="e.g. Final Exams" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+          <div>
+            <label class="text-white/70">Target Date</label>
+            <input id="setMilestoneDate" type="date" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15" />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3 text-xs">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-300">✨ Visual &amp; Sound Automation</p>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Retro Split-Flap Flip Clock</span>
+          <input id="setFlipClock" type="checkbox" class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>24-Hour Clock Format</span>
+          <input id="set24Hour" type="checkbox" class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Auto-Play Soundscape During Focus</span>
+          <input id="setAutoSoundFocus" type="checkbox" class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Show Task Inside Floating PiP</span>
+          <input id="setTaskInPip" type="checkbox" checked class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Completion Notifications</span>
+          <input id="setBrowserNotifs" type="checkbox" onchange="requestNotificationPerm(this.checked)" class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Keep Screen Awake in Flow</span>
+          <input id="setKeepAwake" type="checkbox" checked class="w-4 h-4 accent-violet-500" />
+        </label>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">💾 On-Device Data &amp; Backup</p>
+          <span class="text-[10px] text-white/55">Stored locally (IndexedDB)</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportBackupFile()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">⬇ Export Backup (.json)</button>
+          <label class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">
+            ⬆ Restore Backup
+            <input type="file" accept=".json,application/json" onchange="importBackupFile(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="triggerFactoryReset()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs font-semibold">🔄 Reset All Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-3 mt-3 border-t border-white/10 flex justify-end">
+      <button type="button" onclick="saveSettingsFromUI(); closeAllPanels(); showToast('Settings saved ✓');" class="px-6 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs">Done</button>
+    </div>
+  </aside>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center animate-pop space-y-4 border border-rose-400/30">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/25 border border-rose-400/30 flex items-center justify-center text-2xl">🔄</div>
+      <div>
+        <h3 class="font-display font-extrabold text-xl">Restart &amp; Reset App Data?</h3>
+        <p class="text-xs text-white/70 mt-1.5 leading-relaxed">This clears all saved profiles, focus minutes, flashcards, streaks, tasks, and notes so you can start completely fresh.</p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button type="button" onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="confirmFactoryReset()" class="flex-1 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold shadow-lg">Yes, Reset Fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastInner" class="glass-strong px-4 py-2 rounded-full text-xs font-bold shadow-2xl border border-white/20"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. SAFE HELPERS & NATIVE ANDROID BRIDGE
+    // =========================================================================
+    const hasNative = () => typeof window.AndroidBridge === 'object' && window.AndroidBridge !== null;
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function nativeVibrate(ms = 35) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.vibrate === 'function') window.AndroidBridge.vibrate(ms);
+        else if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    function nativeKeepScreenOn(enabled) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.keepScreenOn === 'function') {
+          window.AndroidBridge.keepScreenOn(Boolean(enabled));
+        }
+      } catch (e) {}
+    }
+
+    function nativeDownloadFile(filename, dataUrlOrText, mimeType, isBase64DataUrl = false) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.saveFile === 'function') {
+          window.AndroidBridge.saveFile(filename, dataUrlOrText, mimeType, Boolean(isBase64DataUrl));
+          showToast(`Saved ${filename} ✓`);
+          return;
+        }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.download = filename;
+      if (isBase64DataUrl) {
+        a.href = dataUrlOrText;
+      } else {
+        const blob = new Blob([dataUrlOrText], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function nativeOpenExternal(url) {
+      try {
+        const parsed = new URL(url);
+        if (!['https:', 'http:'].includes(parsed.protocol)) return;
+        if (hasNative() && typeof window.AndroidBridge.openExternalUrl === 'function') {
+          window.AndroidBridge.openExternalUrl(parsed.href);
+        } else {
+          window.open(parsed.href, '_blank', 'noopener,noreferrer');
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function safeImageDataUrl(url) {
+      return typeof url === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(url) ? url : '';
+    }
+
+    // Local date key (fixes UTC midnight rollover bug in IST / UTC+5:30!)
+    function getLocalDateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function compressImageDataUrl(file, maxDim = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read_failed'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('decode_failed'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const s = maxDim / Math.max(width, height);
+              width = Math.round(width * s);
+              height = Math.round(height * s);
+            }
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = height;
+            c.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 1. OFFLINE INDEXEDDB STORAGE (with localStorage fallback)
+    // =========================================================================
+    const OfflineDB = {
+      dbName: 'FlocusOfflineDB',
+      storeName: 'appState',
+      db: null,
+      open() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.storeName)) db.createObjectStore(this.storeName);
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      },
+      async get(key) {
+        if (!this.db) await this.open();
+        if (this.db) {
+          const res = await new Promise((resolve) => {
+            try {
+              const tx = this.db.transaction(this.storeName, 'readonly');
+              const req = tx.objectStore(this.storeName).get(key);
+              req.onsuccess = () => resolve(req.result ?? null);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+          if (res !== null) return res;
+        }
+        try {
+          const raw = localStorage.getItem('flocus_' + key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      },
+      async set(key, val) {
+        if (!this.db) await this.open();
+        if (this.db) {
+          await new Promise((resolve) => {
+            try {
+              const tx = this.db.transaction(this.storeName, 'readwrite');
+              tx.objectStore(this.storeName).put(val, key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+          });
+        }
+        try { localStorage.setItem('flocus_' + key, JSON.stringify(val)); } catch (e) {}
+      },
+      async clearAll() {
+        if (!this.db) await this.open();
+        if (this.db) {
+          await new Promise((resolve) => {
+            try {
+              const tx = this.db.transaction(this.storeName, 'readwrite');
+              tx.objectStore(this.storeName).clear();
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+          });
+        }
+        try {
+          Object.keys(localStorage).filter(k => k.startsWith('flocus_')).forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+      }
+    };
+
+    const APP_RESET_EPOCH = 'flocus_plus_android_v1';
+    const defaultProfileId = 'prof_default';
+
+    const defaultMemoji = {
+      bg: 0, skin: 1, hair: 1, hairColor: 0, eyes: 0, expr: 1, gear: 2, outfit: 0, pose: 0, photoDataUrl: ''
+    };
+
+    const defaultMilestoneDate = (() => {
+      const d = new Date();
+      d.setDate(d.getDate() + 85);
+      return getLocalDateKey(d);
+    })();
+
+    const defaultState = {
+      activeProfileId: defaultProfileId,
+      hasEnteredApp: false,
+      profiles: [{ id: defaultProfileId, name: 'Friend', role: 'Deep Work Scholar' }],
+      userName: 'Friend',
+      userRole: 'Deep Work Scholar',
+      userBio: 'Stay consistent, protect your focus blocks.',
+      dailyGoalMins: 60,
+      milestoneTitle: 'Final Exams',
+      milestoneDate: defaultMilestoneDate,
+      memoji: { ...defaultMemoji },
+      workspaceMode: 'home',
+      modeThemes: { home: 'mesh_lavender', focus: 'anim_midnight_aurora', ambient: 'anim_rainy_window' },
+      customWallpapers: {},
+      youtubeThemes: {},
+      wallpaperDim: 6,
+      grainEnabled: false,
+      durations: { focus: 25, shortBreak: 5, longBreak: 15, countdown: 30 },
+      flipClock: false,
+      use24Hour: false,
+      autoSoundFocus: false,
+      taskInPip: true,
+      browserNotifs: true,
+      keepAwake: true,
+      activeSubject: 'Study',
+      subjectMinutes: { Study: 0, Coding: 0, 'Exam Prep': 0, 'Deep Work': 0, Writing: 0 },
+      savedSoundMix: {},
+      tasks: [
+        { id: 't1', title: 'Complete Deep Work Sprint', emoji: '🎯', mins: 25, color: '#8b5cf6', completed: false }
+      ],
+      dailyHabits: [
+        { id: 'h1', title: 'Morning Active Recall Review', doneDate: '' },
+        { id: 'h2', title: 'Zero-Distraction 25m Sprint', doneDate: '' }
+      ],
+      flashcards: [
+        { id: 'fc1', subject: 'Physics', q: 'State Ohm’s Law formula and SI unit of resistance.', a: 'V = I × R  (Resistance R is measured in Ohms, Ω)', mastered: false },
+        { id: 'fc2', subject: 'Study', q: 'What is the 52/17 productivity rule?', a: '52 minutes of intense single-task focus followed by 17 minutes of complete rest.', mastered: false },
+        { id: 'fc3', subject: 'Deep Work', q: 'Why does Active Recall beat passive re-reading?', a: 'Retrieving answers from memory strengthens neural pathways far faster than passive review.', mastered: false }
+      ],
+      notes: '',
+      pinnedPlaylists: [
+        { title: 'Lofi Girl — Beats to Relax/Study', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' },
+        { title: 'Deep Focus Ambient Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ' }
+      ],
+      statsByDate: { [getLocalDateKey()]: { focusMins: 0, breakMins: 0, tasksDone: 0, sessions: 0 } },
+      recentSessions: [],
+      friends: []
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    async function saveState() {
+      const pid = state.activeProfileId || defaultProfileId;
+      const idxItem = state.profiles.find(p => p.id === pid);
+      if (idxItem) { idxItem.name = state.userName; idxItem.role = state.userRole; }
+      await OfflineDB.set('flocus_profiles_index', { activeProfileId: pid, profiles: state.profiles });
+      await OfflineDB.set('flocus_profile_data_' + pid, state);
+    }
+
+    async function loadStateFromDevice() {
+      const resetFlag = await OfflineDB.get('__reset_epoch');
+      if (resetFlag !== APP_RESET_EPOCH) {
+        await OfflineDB.clearAll();
+        state = JSON.parse(JSON.stringify(defaultState));
+        await OfflineDB.set('__reset_epoch', APP_RESET_EPOCH);
+        await saveState();
+        return;
+      }
+      const idx = await OfflineDB.get('flocus_profiles_index');
+      if (idx && Array.isArray(idx.profiles) && idx.profiles.length) {
+        const saved = await OfflineDB.get('flocus_profile_data_' + idx.activeProfileId);
+        if (saved && typeof saved === 'object') {
+          state = { ...JSON.parse(JSON.stringify(defaultState)), ...saved, activeProfileId: idx.activeProfileId, profiles: idx.profiles };
+          return;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2. APPLE WATCH MEMOJI STUDIO ENGINE
+    // =========================================================================
+    const MEMOJI_OPTS = {
+      bgs: [
+        ['#6366f1', '#ec4899'], ['#0ea5e9', '#10b981'], ['#f59e0b', '#ef4444'],
+        ['#8b5cf6', '#3b82f6'], ['#14b8a6', '#6366f1'], ['#f43f5e', '#fb923c']
+      ],
+      skins: ['#fde2c4', '#f3c69f', '#dfa375', '#b97a4b', '#8c5330', '#5c331c'],
+      hairColors: ['#1e1b18', '#4a2c18', '#8d5524', '#d4a359', '#991b1b', '#6366f1', '#e2e8f0'],
+      eyeColors: ['#3b2f2f', '#2563eb', '#059669', '#7c3aed', '#d97706'],
+      hairs: ['Neat Crop', 'Modern Quiff', 'Flowing Waves', 'Curly Cloud', 'High Bun', 'Athletic Fade', 'Backwards Cap'],
+      exprs: ['Calm Smile', 'GOAT Smirk', 'Locked In', 'Big Grin', 'Playful Wink'],
+      gears: ['None', 'Round Glasses', 'Cool Shades', 'Studio Headphones', 'GOAT Crown 👑', 'Cyber Visor'],
+      outfits: ['Violet Hoodie', 'Scholar Blazer', 'Champion #18', 'Midnight Tee', 'Cyber Jacket'],
+      poses: ['Centered', 'Head Tilt', 'Friendly Wave 👋', 'Deep Thinker 🤔']
+    };
+
+    function buildWatchMemojiSvg(mInput) {
+      const m = { ...defaultMemoji, ...(mInput || {}) };
+      const safePhoto = safeImageDataUrl(m.photoDataUrl);
+      if (safePhoto) {
+        return `<img src="${safePhoto}" class="w-full h-full object-cover" alt="Avatar" />`;
+      }
+      const [c1, c2] = MEMOJI_OPTS.bgs[m.bg % MEMOJI_OPTS.bgs.length];
+      const skin = MEMOJI_OPTS.skins[m.skin % MEMOJI_OPTS.skins.length];
+      const hCol = MEMOJI_OPTS.hairColors[m.hairColor % MEMOJI_OPTS.hairColors.length];
+      const eCol = MEMOJI_OPTS.eyeColors[m.eyes % MEMOJI_OPTS.eyeColors.length];
+      const outfitColors = ['#6d28d9', '#1e293b', '#d97706', '#0f172a', '#0284c7'];
+      const oCol = outfitColors[m.outfit % outfitColors.length];
+      const tilt = m.pose === 1 ? 'rotate(-5 60 65)' : m.pose === 2 ? 'rotate(4 60 65)' : '';
+
+      let hairSvg = `<path d="M34 52 C34 27, 86 27, 86 52 C83 39, 37 39, 34 52 Z" fill="${hCol}"/>`;
+      if (m.hair === 1) hairSvg = `<path d="M33 54 C31 24, 90 22, 87 54 C78 36, 52 30, 33 54 Z" fill="${hCol}"/>`;
+      if (m.hair === 2) hairSvg = `<path d="M30 56 C28 24, 92 24, 90 56 L93 84 L82 80 L82 48 C68 38, 52 38, 38 48 L38 80 L27 84 Z" fill="${hCol}"/>`;
+      if (m.hair === 3) hairSvg = `<g fill="${hCol}"><circle cx="40" cy="34" r="11"/><circle cx="60" cy="29" r="13"/><circle cx="80" cy="34" r="11"/><circle cx="34" cy="47" r="9"/><circle cx="86" cy="47" r="9"/></g>`;
+      if (m.hair === 4) hairSvg = `<circle cx="60" cy="21" r="11" fill="${hCol}"/><path d="M34 52 C34 28, 86 28, 86 52 Z" fill="${hCol}"/>`;
+      if (m.hair === 6) hairSvg = `<path d="M35 46 C35 26, 85 26, 85 46 Z" fill="#ef4444"/><rect x="43" y="42" width="34" height="6" rx="3" fill="#1e293b"/>`;
+
+      let mouthSvg = `<path d="M51 74 Q60 81 69 74" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/>`;
+      if (m.expr === 1) mouthSvg = `<path d="M51 75 Q61 79 70 72" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/>`;
+      if (m.expr === 2) mouthSvg = `<line x1="52" y1="75" x2="68" y2="75" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (m.expr === 3) mouthSvg = `<path d="M50 72 Q60 85 70 72 Z" fill="#ffffff" stroke="#7c2d12" stroke-width="2"/>`;
+
+      let gearSvg = '';
+      if (m.gear === 1) gearSvg = `<g stroke="#1e293b" stroke-width="2.4" fill="rgba(255,255,255,0.18)"><circle cx="48" cy="58" r="8"/><circle cx="72" cy="58" r="8"/><line x1="56" y1="58" x2="64" y2="58"/></g>`;
+      if (m.gear === 2) gearSvg = `<g fill="#0f172a"><rect x="39" y="52" width="18" height="11" rx="3"/><rect x="63" y="52" width="18" height="11" rx="3"/><line x1="57" y1="56" x2="63" y2="56" stroke="#0f172a" stroke-width="2.5"/></g>`;
+      if (m.gear === 3) gearSvg = `<g><path d="M31 58 C31 24, 89 24, 89 58" fill="none" stroke="#e2e8f0" stroke-width="5"/><rect x="26" y="49" width="8" height="19" rx="4" fill="#38bdf8"/><rect x="86" y="49" width="8" height="19" rx="4" fill="#38bdf8"/></g>`;
+      if (m.gear === 4) gearSvg = `<path d="M42 29 L46 17 L54 25 L60 14 L66 25 L74 17 L78 29 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`;
+      if (m.gear === 5) gearSvg = `<rect x="38" y="51" width="44" height="12" rx="6" fill="rgba(34,211,238,0.45)" stroke="#22d3ee" stroke-width="2"/>`;
+
+      const rightEye = m.expr === 4
+        ? `<path d="M67 58 Q72 54 77 58" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<g class="memoji-right-eye"><circle cx="72" cy="58" r="4.3" fill="${eCol}"/><circle cx="73.5" cy="56.5" r="1.4" fill="#ffffff"/></g>`;
+
+      const poseExtra = m.pose === 2 ? `<text x="86" y="96" font-size="18">👋</text>`
+        : m.pose === 3 ? `<text x="78" y="95" font-size="17">🤔</text>` : '';
+
+      return `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <defs><linearGradient id="mbg_${m.bg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#mbg_${m.bg})"/>
+        <g transform="${tilt}">
+          <path d="M26 120 C28 94, 92 94, 94 120 Z" fill="${oCol}"/>
+          <rect x="52" y="79" width="16" height="16" rx="6" fill="${skin}"/>
+          <rect x="36" y="34" width="48" height="52" rx="24" fill="${skin}"/>
+          <circle cx="44" cy="66" r="4.5" fill="#fb7185" opacity="0.28"/>
+          <circle cx="76" cy="66" r="4.5" fill="#fb7185" opacity="0.28"/>
+          <circle cx="48" cy="58" r="4.3" fill="${eCol}"/><circle cx="49.5" cy="56.5" r="1.4" fill="#ffffff"/>
+          ${rightEye}
+          ${mouthSvg}
+          ${hairSvg}
+          ${gearSvg}
+        </g>
+        ${poseExtra}
+      </svg>`;
+    }
+
+    function renderMemojiStudioControls() {
+      const m = state.memoji || defaultMemoji;
+      const rows = [
+        ['Backdrop', 'bg', MEMOJI_OPTS.bgs.length],
+        ['Skin Tone', 'skin', MEMOJI_OPTS.skins.length],
+        ['Hair Style', 'hair', MEMOJI_OPTS.hairs.length, MEMOJI_OPTS.hairs],
+        ['Hair Color', 'hairColor', MEMOJI_OPTS.hairColors.length],
+        ['Expression', 'expr', MEMOJI_OPTS.exprs.length, MEMOJI_OPTS.exprs],
+        ['Gear & Glasses', 'gear', MEMOJI_OPTS.gears.length, MEMOJI_OPTS.gears],
+        ['Outfit', 'outfit', MEMOJI_OPTS.outfits.length, MEMOJI_OPTS.outfits],
+        ['Watch Pose', 'pose', MEMOJI_OPTS.poses.length, MEMOJI_OPTS.poses]
+      ];
+      document.getElementById('memojiControlsGrid').innerHTML = rows.map(([label, key, len, names]) => {
+        const valText = names ? names[m[key] % len] : `#${(m[key] % len) + 1}`;
+        return `<div class="flex items-center justify-between">
+          <span class="text-white/75 font-semibold">${label}</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="cycleMemojiField('${key}', -1, ${len})" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 font-bold">‹</button>
+            <span class="min-w-[105px] text-center font-bold text-[11px]">${valText}</span>
+            <button type="button" onclick="cycleMemojiField('${key}', 1, ${len})" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 font-bold">›</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function cycleMemojiField(key, dir, len) {
+      state.memoji = { ...defaultMemoji, ...(state.memoji || {}), photoDataUrl: '' };
+      state.memoji[key] = (state.memoji[key] + dir + len) % len;
+      syncAllAvatarSlots();
+      renderMemojiStudioControls();
+      saveState();
+    }
+
+    function randomizeWatchMemoji() {
+      state.memoji = {
+        bg: Math.floor(Math.random() * MEMOJI_OPTS.bgs.length),
+        skin: Math.floor(Math.random() * MEMOJI_OPTS.skins.length),
+        hair: Math.floor(Math.random() * MEMOJI_OPTS.hairs.length),
+        hairColor: Math.floor(Math.random() * MEMOJI_OPTS.hairColors.length),
+        eyes: Math.floor(Math.random() * MEMOJI_OPTS.eyeColors.length),
+        expr: Math.floor(Math.random() * MEMOJI_OPTS.exprs.length),
+        gear: Math.floor(Math.random() * MEMOJI_OPTS.gears.length),
+        outfit: Math.floor(Math.random() * MEMOJI_OPTS.outfits.length),
+        pose: Math.floor(Math.random() * MEMOJI_OPTS.poses.length),
+        photoDataUrl: ''
+      };
+      syncAllAvatarSlots();
+      renderMemojiStudioControls();
+      triggerMemojiWink();
+      saveState();
+    }
+
+    function applyAvatarPreset(type) {
+      const presets = {
+        goat: { bg: 2, hair: 1, expr: 1, gear: 4, outfit: 2, pose: 1 },
+        coder: { bg: 3, hair: 0, expr: 2, gear: 3, outfit: 3, pose: 3 },
+        scholar: { bg: 0, hair: 2, expr: 0, gear: 1, outfit: 1, pose: 0 },
+        cyber: { bg: 4, hair: 5, expr: 1, gear: 5, outfit: 4, pose: 2 }
+      };
+      state.memoji = { ...defaultMemoji, ...(state.memoji || {}), ...(presets[type] || {}), photoDataUrl: '' };
+      syncAllAvatarSlots();
+      renderMemojiStudioControls();
+      triggerMemojiWink();
+      saveState();
+    }
+
+    function triggerMemojiWink() {
+      const box = document.getElementById('watchMemojiContainer');
+      if (!box) return;
+      box.classList.remove('memoji-wink-active');
+      void box.offsetWidth;
+      box.classList.add('memoji-wink-active');
+      nativeVibrate(15);
+    }
+
+    async function handleAvatarPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageDataUrl(file, 512, 0.85);
+        state.memoji = { ...(state.memoji || defaultMemoji), photoDataUrl: compressed };
+        syncAllAvatarSlots();
+        saveState();
+        showToast('Profile photo updated ✓');
+      } catch (err) {
+        showToast('Could not read image');
+      }
+      e.target.value = '';
+    }
+
+    function downloadAvatarPng() {
+      const svgMarkup = buildWatchMemojiSvg({ ...state.memoji, photoDataUrl: '' });
+      const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        nativeDownloadFile('flocus-memoji.png', c.toDataURL('image/png'), 'image/png', true);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    function syncAllAvatarSlots() {
+      const svg = buildWatchMemojiSvg(state.memoji);
+      ['topProfileAvatar', 'homeMemojiBadge', 'watchMemojiContainer', 'cardMemojiSlot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
+    }
+
+    // =========================================================================
+    // 3. 54 PINTEREST AESTHETIC MESH, ANIMATED & SCENIC WALLPAPERS
+    // =========================================================================
+    const THEMES_CATALOG = [
+      { id: 'mesh_lavender', name: 'Pinterest Lavender Aura', cat: 'gradient', css: 'radial-gradient(at 15% 20%, #c084fc 0px, transparent 52%), radial-gradient(at 85% 15%, #f472b6 0px, transparent 50%), radial-gradient(at 50% 85%, #4f46e5 0px, transparent 58%), #1e1b4b' },
+      { id: 'mesh_riso', name: 'Riso Sunset Glow', cat: 'gradient', css: 'radial-gradient(at 20% 25%, #fb7185 0px, transparent 52%), radial-gradient(at 82% 30%, #fbbf24 0px, transparent 50%), radial-gradient(at 45% 85%, #7c3aed 0px, transparent 58%), #1f1235' },
+      { id: 'mesh_matcha', name: 'Matcha Cream Aura', cat: 'gradient', css: 'radial-gradient(at 18% 18%, #6ee7b7 0px, transparent 50%), radial-gradient(at 82% 28%, #fde68a 0px, transparent 48%), radial-gradient(at 50% 88%, #065f46 0px, transparent 60%), #052e2b' },
+      { id: 'mesh_velvet', name: 'Velvet Berry Dream', cat: 'gradient', css: 'radial-gradient(at 25% 20%, #e879f9 0px, transparent 50%), radial-gradient(at 80% 75%, #f43f5e 0px, transparent 52%), #2e1065' },
+      { id: 'mesh_cotton', name: 'Cotton Candy Twilight', cat: 'gradient', css: 'radial-gradient(at 15% 30%, #60a5fa 0px, transparent 52%), radial-gradient(at 85% 25%, #f9a8d4 0px, transparent 50%), radial-gradient(at 50% 85%, #312e81 0px, transparent 60%), #17153b' },
+      { id: 'mesh_peach', name: 'Peach Fuzz Horizon', cat: 'gradient', css: 'radial-gradient(at 22% 22%, #fdba74 0px, transparent 50%), radial-gradient(at 80% 70%, #fb7185 0px, transparent 54%), #3b0d2a' },
+      { id: 'mesh_bluehour', name: 'Blue Hour Glass', cat: 'gradient', css: 'radial-gradient(at 20% 20%, #38bdf8 0px, transparent 52%), radial-gradient(at 80% 80%, #6366f1 0px, transparent 55%), #0c1938' },
+      { id: 'mesh_golden', name: 'Golden Hour Silk', cat: 'gradient', css: 'radial-gradient(at 25% 25%, #f59e0b 0px, transparent 50%), radial-gradient(at 78% 75%, #ec4899 0px, transparent 52%), #27132a' },
+      { id: 'mesh_orchid', name: 'Cyber Orchid Glow', cat: 'gradient', css: 'radial-gradient(at 15% 80%, #22d3ee 0px, transparent 50%), radial-gradient(at 85% 20%, #d946ef 0px, transparent 52%), #111827' },
+      { id: 'mesh_sage', name: 'Sage & Dusty Rose', cat: 'gradient', css: 'radial-gradient(at 20% 25%, #86efac 0px, transparent 48%), radial-gradient(at 82% 72%, #fda4af 0px, transparent 50%), #1c2826' },
+      { id: 'mesh_eclipse', name: 'Solar Eclipse Halo', cat: 'gradient', css: 'radial-gradient(at 50% 35%, #fb923c 0px, transparent 45%), radial-gradient(at 20% 85%, #4338ca 0px, transparent 55%), #090d16' },
+      { id: 'mesh_mint', name: 'Arctic Mint Aurora', cat: 'gradient', css: 'radial-gradient(at 20% 20%, #2dd4bf 0px, transparent 52%), radial-gradient(at 85% 75%, #818cf8 0px, transparent 54%), #082f49' },
+      { id: 'mesh_mocha', name: 'Cherry Mocha Velvet', cat: 'gradient', css: 'radial-gradient(at 25% 20%, #be123c 0px, transparent 50%), radial-gradient(at 80% 80%, #92400e 0px, transparent 55%), #1c1113' },
+      { id: 'mesh_periwinkle', name: 'Periwinkle Cloud', cat: 'gradient', css: 'radial-gradient(at 20% 20%, #a5b4fc 0px, transparent 52%), radial-gradient(at 82% 78%, #67e8f9 0px, transparent 52%), #1e1b4b' },
+      { id: 'mesh_tangerine', name: 'Tangerine Dream', cat: 'gradient', css: 'radial-gradient(at 15% 20%, #fb923c 0px, transparent 52%), radial-gradient(at 85% 80%, #f43f5e 0px, transparent 54%), #2d121e' },
+      { id: 'mesh_opal', name: 'Cosmic Opal Mesh', cat: 'gradient', css: 'radial-gradient(at 20% 25%, #34d399 0px, transparent 48%), radial-gradient(at 80% 25%, #a78bfa 0px, transparent 48%), radial-gradient(at 50% 85%, #f472b6 0px, transparent 52%), #131129' },
+      { id: 'mesh_prism', name: 'Prism Aura Burst', cat: 'gradient', css: 'linear-gradient(135deg, #4f46e5 0%, #9333ea 45%, #ec4899 100%)' },
+      { id: 'mesh_mulberry', name: 'Mulberry Mist', cat: 'gradient', css: 'linear-gradient(145deg, #3b0764 0%, #831843 55%, #1e1b4b 100%)' },
+      { id: 'mesh_nordic', name: 'Nordic Slate', cat: 'gradient', css: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)' },
+      { id: 'mesh_emerald', name: 'Deep Emerald', cat: 'gradient', css: 'linear-gradient(135deg, #022c22 0%, #065f46 55%, #0f766e 100%)' },
+      { id: 'mesh_rosewater', name: 'Rosewater Quartz', cat: 'gradient', css: 'linear-gradient(135deg, #881337 0%, #be185d 50%, #701a75 100%)' },
+      { id: 'mesh_cobalt', name: 'Cobalt Dusk', cat: 'gradient', css: 'linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #4338ca 100%)' },
+      { id: 'mesh_amber', name: 'Warm Espresso', cat: 'gradient', css: 'linear-gradient(135deg, #27150c 0%, #78350f 55%, #b45309 100%)' },
+      { id: 'mesh_obsidian', name: 'Pure Obsidian', cat: 'gradient', css: 'linear-gradient(135deg, #09090b 0%, #18181b 60%, #27272a 100%)' },
+      { id: 'mesh_lilac', name: 'Soft Lilac Haze', cat: 'gradient', css: 'linear-gradient(135deg, #4c1d95 0%, #7e22ce 50%, #a855f7 100%)' },
+      { id: 'mesh_lagoon', name: 'Bioluminescent Lagoon', cat: 'gradient', css: 'linear-gradient(135deg, #042f2e 0%, #0e7490 55%, #0284c7 100%)' },
+      { id: 'mesh_crimson', name: 'Crimson Horizon', cat: 'gradient', css: 'linear-gradient(135deg, #450a0a 0%, #991b1b 55%, #c2410c 100%)' },
+      { id: 'mesh_sakura', name: 'Kyoto Sakura Dusk', cat: 'gradient', css: 'radial-gradient(at 25% 25%, #f9a8d4 0px, transparent 50%), radial-gradient(at 80% 75%, #818cf8 0px, transparent 52%), #1e1b4b' },
+      { id: 'mesh_honey', name: 'Spiced Honey Glow', cat: 'gradient', css: 'radial-gradient(at 20% 20%, #fcd34d 0px, transparent 48%), radial-gradient(at 80% 80%, #d97706 0px, transparent 52%), #291808' },
+      { id: 'mesh_nebula', name: 'Andromeda Mist', cat: 'gradient', css: 'radial-gradient(at 25% 20%, #8b5cf6 0px, transparent 50%), radial-gradient(at 80% 75%, #06b6d4 0px, transparent 52%), #090d1f' },
+
+      { id: 'anim_midnight_aurora', name: 'Midnight Aurora', cat: 'animated', css: 'linear-gradient(180deg, #040b1a 0%, #0d2538 60%, #103946 100%)', anim: 'aurora' },
+      { id: 'anim_rainy_window', name: 'Rainy Tokyo Night', cat: 'animated', css: 'linear-gradient(180deg, #0b1120 0%, #1e1b4b 55%, #311042 100%)', anim: 'rain' },
+      { id: 'anim_cozy_fireflies', name: 'Firefly Forest', cat: 'animated', css: 'linear-gradient(180deg, #051814 0%, #0a2e25 60%, #134e3a 100%)', anim: 'fireflies' },
+      { id: 'anim_snowfall_cabin', name: 'Snowfall Cabin', cat: 'animated', css: 'linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #334155 100%)', anim: 'snow' },
+      { id: 'anim_starfield_warp', name: 'Deep Space Starfield', cat: 'animated', css: 'radial-gradient(circle at center, #111633 0%, #050711 100%)', anim: 'stars' },
+      { id: 'anim_sakura_breeze', name: 'Sakura Petals', cat: 'animated', css: 'linear-gradient(180deg, #2b102f 0%, #4c1d4b 55%, #831843 100%)', anim: 'petals' },
+      { id: 'anim_cyber_rain', name: 'Cyberpunk Neon Rain', cat: 'animated', css: 'linear-gradient(180deg, #090518 0%, #1f1047 60%, #4c0519 100%)', anim: 'rain' },
+      { id: 'anim_ember_sparks', name: 'Fireplace Embers', cat: 'animated', css: 'linear-gradient(180deg, #180905 0%, #451408 60%, #7c2d12 100%)', anim: 'fireflies' },
+      { id: 'anim_ocean_bokeh', name: 'Ocean Bokeh Lights', cat: 'animated', css: 'linear-gradient(180deg, #041e2b 0%, #0c4a6e 60%, #0369a1 100%)', anim: 'bokeh' },
+      { id: 'anim_golden_dust', name: 'Sunbeam Dust Motes', cat: 'animated', css: 'linear-gradient(145deg, #291709 0%, #713f12 55%, #a16207 100%)', anim: 'bokeh' },
+      { id: 'anim_alpine_snow', name: 'Alpine Blizzard', cat: 'animated', css: 'linear-gradient(180deg, #172554 0%, #1e3a8a 60%, #3b82f6 100%)', anim: 'snow' },
+      { id: 'anim_galaxy_drift', name: 'Celestial Drift', cat: 'animated', css: 'linear-gradient(180deg, #09061a 0%, #2e1065 60%, #4c1d95 100%)', anim: 'stars' },
+
+      { id: 'scenic_fuji', name: 'Mt. Fuji Twilight', cat: 'scenic', css: 'linear-gradient(180deg, #1e1b4b 0%, #be185d 52%, #fb923c 100%)', art: 'fuji' },
+      { id: 'scenic_desert', name: 'Sahara Starry Dunes', cat: 'scenic', css: 'linear-gradient(180deg, #0f172a 0%, #7c2d12 65%, #d97706 100%)', art: 'dunes' },
+      { id: 'scenic_fjord', name: 'Norwegian Fjord', cat: 'scenic', css: 'linear-gradient(180deg, #082f49 0%, #0f766e 60%, #115e59 100%)', art: 'mountains' },
+      { id: 'scenic_kyoto', name: 'Kyoto Pagoda Dusk', cat: 'scenic', css: 'linear-gradient(180deg, #311042 0%, #9d174d 58%, #f59e0b 100%)', art: 'fuji' },
+      { id: 'scenic_yosemite', name: 'Yosemite Valley Mist', cat: 'scenic', css: 'linear-gradient(180deg, #1e293b 0%, #3f6212 65%, #14532d 100%)', art: 'mountains' },
+      { id: 'scenic_iceland', name: 'Iceland Black Sand', cat: 'scenic', css: 'linear-gradient(180deg, #090d16 0%, #1e293b 60%, #0f766e 100%)', art: 'mountains' },
+      { id: 'scenic_amalfi', name: 'Amalfi Sunset Coast', cat: 'scenic', css: 'linear-gradient(180deg, #1d4ed8 0%, #f43f5e 55%, #fbbf24 100%)', art: 'dunes' },
+      { id: 'scenic_swiss', name: 'Swiss Alps Dawn', cat: 'scenic', css: 'linear-gradient(180deg, #1e1b4b 0%, #6366f1 55%, #fbcfe8 100%)', art: 'mountains' },
+      { id: 'scenic_sedona', name: 'Sedona Red Rocks', cat: 'scenic', css: 'linear-gradient(180deg, #2e1065 0%, #b91c1c 58%, #f97316 100%)', art: 'dunes' },
+      { id: 'scenic_banff', name: 'Banff Emerald Lake', cat: 'scenic', css: 'linear-gradient(180deg, #0f172a 0%, #047857 60%, #34d399 100%)', art: 'mountains' },
+      { id: 'scenic_santorini', name: 'Santorini Blue Dome', cat: 'scenic', css: 'linear-gradient(180deg, #1e3a8a 0%, #0284c7 60%, #38bdf8 100%)', art: 'dunes' },
+      { id: 'scenic_patagonia', name: 'Patagonia Peaks', cat: 'scenic', css: 'linear-gradient(180deg, #111827 0%, #374151 55%, #60a5fa 100%)', art: 'mountains' }
+    ];
+
+    let currentThemeFilter = 'all';
+    let activeAnimType = null;
+    let activeArtType = null;
+    let particles = [];
+    let bgW = window.innerWidth;
+    let bgH = window.innerHeight;
+
+    function renderThemesGrid() {
+      const activeId = state.modeThemes[state.workspaceMode] || 'mesh_lavender';
+      const filtered = currentThemeFilter === 'all'
+        ? THEMES_CATALOG
+        : THEMES_CATALOG.filter(t => t.cat === currentThemeFilter);
+
+      document.getElementById('themesGrid').innerHTML = filtered.map(t => {
+        const isSelected = t.id === activeId;
+        return `<button type="button" onclick="selectTheme('${t.id}')" class="group relative h-20 rounded-2xl overflow-hidden border-2 transition text-left p-2.5 flex flex-col justify-end ${isSelected ? 'border-white scale-[0.98] shadow-lg' : 'border-white/15 hover:border-white/50'}" style="background: ${t.css};">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+          <span class="relative z-10 text-[11px] font-bold leading-tight text-white drop-shadow">${escapeHtml(t.name)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function filterThemes(cat) {
+      currentThemeFilter = cat;
+      document.querySelectorAll('.tcat-btn').forEach(b => {
+        const active = b.dataset.tcat === cat;
+        b.className = `tcat-btn px-3 py-1 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-white text-slate-950' : 'bg-white/10 text-white'}`;
+      });
+      renderThemesGrid();
+    }
+
+    function selectTheme(themeId) {
+      state.modeThemes[state.workspaceMode] = themeId;
+      delete state.customWallpapers[state.workspaceMode];
+      delete state.youtubeThemes[state.workspaceMode];
+      applyModeWallpaper();
+      renderThemesGrid();
+      saveState();
+    }
+
+    function applyModeWallpaper() {
+      const mode = state.workspaceMode;
+      const gradEl = document.getElementById('bgGradientLayer');
+      const imgEl = document.getElementById('bgImageLayer');
+      const ytWrap = document.getElementById('bgYoutubeWrap');
+      const ytFrame = document.getElementById('bgYoutubeFrame');
+
+      gradEl.classList.remove('mesh-animated');
+      imgEl.classList.add('hidden');
+      ytWrap.classList.add('hidden');
+      ytFrame.src = '';
+      activeAnimType = null;
+      activeArtType = null;
+
+      if (state.youtubeThemes[mode]) {
+        ytWrap.classList.remove('hidden');
+        ytFrame.src = state.youtubeThemes[mode];
+      } else if (state.customWallpapers[mode]) {
+        const safe = safeImageDataUrl(state.customWallpapers[mode]);
+        if (safe) {
+          imgEl.src = safe;
+          imgEl.classList.remove('hidden');
+        }
+      } else {
+        const tid = state.modeThemes[mode] || 'mesh_lavender';
+        const theme = THEMES_CATALOG.find(t => t.id === tid) || THEMES_CATALOG[0];
+        gradEl.style.background = theme.css;
+        if (theme.cat === 'gradient' && !REDUCED_MOTION) gradEl.classList.add('mesh-animated');
+        activeAnimType = theme.anim || null;
+        activeArtType = theme.art || null;
+        initParticles();
+      }
+
+      document.getElementById('bgDimOverlay').style.opacity = ((state.wallpaperDim ?? 6) / 100).toFixed(2);
+      document.getElementById('dimRangeInput').value = state.wallpaperDim ?? 6;
+      document.getElementById('dimValueLabel').textContent = `${state.wallpaperDim ?? 6}%`;
+      document.getElementById('bgGrainOverlay').classList.toggle('hidden', !state.grainEnabled);
+      document.getElementById('grainToggleInput').checked = !!state.grainEnabled;
+    }
+
+    function setWallpaperDim(val) {
+      state.wallpaperDim = Number(val);
+      document.getElementById('bgDimOverlay').style.opacity = (state.wallpaperDim / 100).toFixed(2);
+      document.getElementById('dimValueLabel').textContent = `${state.wallpaperDim}%`;
+      document.getElementById('dimRangeInput').value = state.wallpaperDim;
+      saveState();
+    }
+
+    function toggleGrainTexture(enabled) {
+      state.grainEnabled = enabled;
+      document.getElementById('bgGrainOverlay').classList.toggle('hidden', !enabled);
+      saveState();
+    }
+
+    async function handleCustomWallpaperUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageDataUrl(file, 1600, 0.8);
+        state.customWallpapers[state.workspaceMode] = compressed;
+        applyModeWallpaper();
+        saveState();
+        showToast('Custom wallpaper applied ✓');
+      } catch (err) {
+        showToast('Could not read image');
+      }
+      e.target.value = '';
+    }
+
+    function promptYoutubeTheme() {
+      openPanel('musicPanel');
+      showToast('Paste a YouTube URL in Music or use an Animated Theme');
+    }
+
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+
+    function resizeBgCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = Math.floor(bgW * dpr);
+      bgCanvas.height = Math.floor(bgH * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+    }
+    window.addEventListener('resize', resizeBgCanvas);
+
+    function initParticles() {
+      particles = [];
+      if (!activeAnimType) return;
+      const count = activeAnimType === 'rain' ? 105 : activeAnimType === 'stars' ? 120 : 44;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * bgW,
+          y: Math.random() * bgH,
+          r: Math.random() * 2.4 + 0.8,
+          vx: activeAnimType === 'rain' ? -1.4 : (Math.random() - 0.5) * 0.55,
+          vy: activeAnimType === 'rain' ? Math.random() * 7 + 9 : activeAnimType === 'snow' ? Math.random() * 1.4 + 0.5 : (Math.random() - 0.5) * 0.45,
+          alpha: Math.random() * 0.65 + 0.2
+        });
+      }
+    }
+
+    function animateBgLoop() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      const w = bgW, h = bgH;
+
+      if (activeArtType === 'fuji') {
+        bgCtx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, h); bgCtx.lineTo(w * 0.22, h * 0.68); bgCtx.lineTo(w * 0.45, h * 0.44);
+        bgCtx.lineTo(w * 0.55, h * 0.44); bgCtx.lineTo(w * 0.78, h * 0.68); bgCtx.lineTo(w, h);
+        bgCtx.fill();
+      } else if (activeArtType === 'mountains') {
+        bgCtx.fillStyle = 'rgba(9, 13, 22, 0.45)';
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, h); bgCtx.lineTo(w * 0.18, h * 0.56); bgCtx.lineTo(w * 0.38, h * 0.72);
+        bgCtx.lineTo(w * 0.62, h * 0.48); bgCtx.lineTo(w * 0.85, h * 0.68); bgCtx.lineTo(w, h * 0.58);
+        bgCtx.lineTo(w, h); bgCtx.fill();
+      } else if (activeArtType === 'dunes') {
+        bgCtx.fillStyle = 'rgba(24, 12, 8, 0.36)';
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, h * 0.74); bgCtx.quadraticCurveTo(w * 0.35, h * 0.62, w * 0.65, h * 0.76);
+        bgCtx.quadraticCurveTo(w * 0.85, h * 0.82, w, h * 0.70); bgCtx.lineTo(w, h); bgCtx.lineTo(0, h);
+        bgCtx.fill();
+      }
+
+      if (activeAnimType) {
+        if (activeAnimType === 'aurora') {
+          const grad = bgCtx.createLinearGradient(0, h * 0.1, w, h * 0.55);
+          grad.addColorStop(0, 'rgba(52, 211, 153, 0.12)');
+          grad.addColorStop(0.5, 'rgba(139, 92, 246, 0.14)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.10)');
+          bgCtx.fillStyle = grad;
+          bgCtx.fillRect(0, h * 0.12, w, h * 0.42);
+        }
+
+        particles.forEach(p => {
+          if (!REDUCED_MOTION) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+            if (p.y < -10) p.y = h;
+            if (p.x > w) p.x = 0;
+            if (p.x < 0) p.x = w;
+          }
+
+          bgCtx.save();
+          if (activeAnimType === 'rain') {
+            bgCtx.strokeStyle = `rgba(186, 230, 253, ${p.alpha * 0.55})`;
+            bgCtx.lineWidth = 1.2;
+            bgCtx.beginPath(); bgCtx.moveTo(p.x, p.y); bgCtx.lineTo(p.x - 2, p.y + 13); bgCtx.stroke();
+          } else {
+            bgCtx.fillStyle = activeAnimType === 'petals' ? `rgba(249, 168, 212, ${p.alpha})`
+              : activeAnimType === 'fireflies' ? `rgba(253, 224, 71, ${p.alpha})`
+              : `rgba(255, 255, 255, ${p.alpha})`;
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, activeAnimType === 'bokeh' ? p.r * 5 : p.r, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+          bgCtx.restore();
+        });
+      }
+      if (!REDUCED_MOTION) requestAnimationFrame(animateBgLoop);
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO MULTI-TRACK SOUNDSCAPE ENGINE (TRUE STEREO 40Hz GAMMA)
+    // =========================================================================
+    const SOUNDSCAPE_TRACKS = [
+      { id: 'rain', name: 'Soft Rainfall', emoji: '🌧️', type: 'pink' },
+      { id: 'brown', name: 'Deep Brown Noise', emoji: '🌊', type: 'brown' },
+      { id: 'white', name: 'Pure White Noise', emoji: '📻', type: 'white' },
+      { id: 'cafe', name: 'Cozy Cafe Murmur', emoji: '☕', type: 'cafe' },
+      { id: 'fireplace', name: 'Crackling Hearth', emoji: '🔥', type: 'fire' },
+      { id: 'binaural', name: '40Hz Gamma Binaural (Stereo)', emoji: '🧠', type: 'gamma' }
+    ];
+
+    let audioCtx = null;
+    const activeAudioNodes = {};
+
+    function ensureAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function setSoundTrackVolume(trackId, vol) {
+      vol = Math.max(0, Math.min(100, Number(vol) || 0));
+      state.savedSoundMix[trackId] = vol;
+      saveState();
+
+      if (vol <= 0) {
+        if (activeAudioNodes[trackId]) {
+          try { activeAudioNodes[trackId].stop(); } catch (e) {}
+          delete activeAudioNodes[trackId];
+        }
+        return;
+      }
+
+      ensureAudioCtx();
+      if (!activeAudioNodes[trackId]) {
+        const track = SOUNDSCAPE_TRACKS.find(t => t.id === trackId);
+        const gain = audioCtx.createGain();
+        gain.gain.value = (vol / 100) * 0.28;
+        gain.connect(audioCtx.destination);
+        const stops = [];
+
+        if (track.type === 'gamma') {
+          // True stereo 40Hz Gamma binaural beat (180Hz left, 220Hz right)
+          const oL = audioCtx.createOscillator();
+          const oR = audioCtx.createOscillator();
+          oL.type = 'sine'; oR.type = 'sine';
+          oL.frequency.value = 180;
+          oR.frequency.value = 220;
+          if (audioCtx.createStereoPanner) {
+            const pL = audioCtx.createStereoPanner();
+            const pR = audioCtx.createStereoPanner();
+            pL.pan.value = -1; pR.pan.value = 1;
+            oL.connect(pL).connect(gain);
+            oR.connect(pR).connect(gain);
+          } else {
+            const merger = audioCtx.createChannelMerger(2);
+            oL.connect(merger, 0, 0);
+            oR.connect(merger, 0, 1);
+            merger.connect(gain);
+          }
+          oL.start(); oR.start();
+          stops.push(() => { oL.stop(); oR.stop(); });
+        } else {
+          const bufSize = audioCtx.sampleRate * 3;
+          const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0, b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (track.type === 'brown' || track.type === 'cafe') {
+              lastOut = (lastOut + 0.02 * white) / 1.02;
+              data[i] = lastOut * 2.6;
+            } else if (track.type === 'pink' || track.type === 'fire') {
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              data[i] = (b0 + b1 + b2 + white * 0.02) * 0.55;
+            } else {
+              data[i] = white * 0.25;
+            }
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = track.type === 'pink' ? 'bandpass' : 'lowpass';
+          filter.frequency.value = track.type === 'pink' ? 1100 : track.type === 'fire' ? 520 : track.type === 'cafe' ? 680 : 1800;
+          if (track.type === 'pink') filter.Q.value = 0.45;
+
+          src.connect(filter).connect(gain);
+          src.start();
+          stops.push(() => src.stop());
+        }
+        activeAudioNodes[trackId] = { gain, stop: () => { stops.forEach(fn => { try { fn(); } catch (e) {} }); try { gain.disconnect(); } catch (e) {} } };
+      } else {
+        activeAudioNodes[trackId].gain.gain.setTargetAtTime((vol / 100) * 0.28, audioCtx.currentTime, 0.06);
+      }
+    }
+
+    function stopAllSounds() {
+      Object.keys(activeAudioNodes).forEach(k => {
+        try { activeAudioNodes[k].stop(); } catch (e) {}
+        delete activeAudioNodes[k];
+      });
+      state.savedSoundMix = {};
+      renderSoundscapeList();
+      saveState();
+    }
+
+    function applySoundPreset(presetKey) {
+      stopAllSounds();
+      const presets = {
+        rainy_cabin: { rain: 60, fireplace: 35 },
+        tokyo_cafe: { cafe: 55, rain: 25 },
+        gamma_lock: { brown: 45, binaural: 30 }
+      };
+      const mix = presets[presetKey] || presets.rainy_cabin;
+      Object.entries(mix).forEach(([id, v]) => setSoundTrackVolume(id, v));
+      renderSoundscapeList();
+      showToast('Soundscape preset active 🎧');
+    }
+
+    function renderSoundscapeList() {
+      document.getElementById('soundscapesList').innerHTML = SOUNDSCAPE_TRACKS.map(t => {
+        const val = state.savedSoundMix[t.id] || 0;
+        return `<div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">${t.emoji} ${escapeHtml(t.name)}</span>
+            <span id="sndVal_${t.id}" class="font-mono text-white/70">${val}%</span>
+          </div>
+          <input type="range" min="0" max="100" value="${val}" oninput="document.getElementById('sndVal_${t.id}').textContent=this.value+'%'; setSoundTrackVolume('${t.id}', this.value);" class="w-full" />
+        </div>`;
+      }).join('');
+    }
+
+    function quickLaunchSoundscapePreset() {
+      applySoundPreset('rainy_cabin');
+    }
+
+    function playCompletionChime() {
+      try {
+        ensureAudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(792, audioCtx.currentTime + 0.45);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.95);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. FOCUS TIMER & SESSION ENGINE (DRIFT-FREE)
+    // =========================================================================
+    const timer = {
+      method: 'pomodoro',
+      phase: 'focus',
+      running: false,
+      totalSeconds: 25 * 60,
+      remainingSeconds: 25 * 60,
+      elapsedSeconds: 0,
+      cycleTallies: 0,
+      sessionFocusMins: 0,
+      sessionTimersDone: 0,
+      intervalId: null,
+      endAtMs: 0,
+      startAtMs: 0
+    };
+
+    function formatSeconds(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setTimerMethod(method) {
+      pauseTimer();
+      timer.method = method;
+      document.querySelectorAll('.method-btn').forEach(btn => {
+        const active = btn.dataset.method === method;
+        btn.className = `method-btn px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${active ? 'bg-white text-slate-950' : 'glass-pill text-white'}`;
+      });
+
+      if (method === 'pomodoro') {
+        timer.phase = 'focus';
+        timer.totalSeconds = (state.durations.focus || 25) * 60;
+      } else if (method === 'animedoro') {
+        timer.phase = 'focus';
+        timer.totalSeconds = 50 * 60;
+      } else if (method === '5217') {
+        timer.phase = 'focus';
+        timer.totalSeconds = 52 * 60;
+      } else if (method === 'countdown') {
+        timer.phase = 'focus';
+        timer.totalSeconds = (state.durations.countdown || 30) * 60;
+      } else if (method === 'stopwatch') {
+        timer.phase = 'focus';
+        timer.totalSeconds = 0;
+        timer.elapsedSeconds = 0;
+      }
+      timer.remainingSeconds = timer.totalSeconds;
+      updatePhaseButtonsUI();
+      updateTimerDisplayUI();
+    }
+
+    function switchTimerPhase(phase) {
+      pauseTimer();
+      timer.phase = phase;
+      if (phase === 'focus') {
+        timer.totalSeconds = (timer.method === '5217' ? 52 : timer.method === 'animedoro' ? 50 : (state.durations.focus || 25)) * 60;
+      } else if (phase === 'shortBreak') {
+        timer.totalSeconds = (timer.method === '5217' ? 17 : (state.durations.shortBreak || 5)) * 60;
+      } else {
+        timer.totalSeconds = (state.durations.longBreak || 15) * 60;
+      }
+      timer.remainingSeconds = timer.totalSeconds;
+      updatePhaseButtonsUI();
+      updateTimerDisplayUI();
+    }
+
+    function addExtraMinutes(mins) {
+      if (timer.method === 'stopwatch') return;
+      timer.totalSeconds += mins * 60;
+      timer.remainingSeconds += mins * 60;
+      if (timer.running) timer.endAtMs += mins * 60 * 1000;
+      updateTimerDisplayUI();
+      showToast(`Added +${mins}m to sprint ⏱️`);
+    }
+
+    function updatePhaseButtonsUI() {
+      document.querySelectorAll('.phase-btn').forEach(btn => {
+        const active = btn.dataset.phase === timer.phase;
+        btn.className = `phase-btn px-3 py-1 rounded-full text-xs font-bold transition ${active ? 'bg-white/20 text-white' : 'text-white/65 hover:text-white'}`;
+      });
+      document.getElementById('pipPhaseBadge').textContent = timer.phase === 'focus' ? 'Focus' : 'Break';
+    }
+
+    function toggleTimer() {
+      if (timer.running) pauseTimer();
+      else startTimer();
+    }
+
+    function syncTimerNow() {
+      if (!timer.running) return;
+      const now = Date.now();
+      if (timer.method === 'stopwatch') {
+        timer.elapsedSeconds = Math.max(0, Math.floor((now - timer.startAtMs) / 1000));
+      } else {
+        const rem = Math.ceil((timer.endAtMs - now) / 1000);
+        if (rem <= 0) {
+          timer.remainingSeconds = 0;
+          updateTimerDisplayUI();
+          handleTimerComplete();
+          return;
+        }
+        timer.remainingSeconds = rem;
+      }
+      updateTimerDisplayUI();
+    }
+
+    function startTimer() {
+      if (timer.running) return;
+      timer.running = true;
+      const now = Date.now();
+      if (timer.method === 'stopwatch') {
+        timer.startAtMs = now - timer.elapsedSeconds * 1000;
+      } else {
+        if (timer.remainingSeconds <= 0) timer.remainingSeconds = timer.totalSeconds;
+        timer.endAtMs = now + timer.remainingSeconds * 1000;
+      }
+      nativeVibrate(25);
+      if (state.keepAwake !== false) nativeKeepScreenOn(true);
+
+      document.getElementById('primaryStartBtn').textContent = 'Pause';
+      document.getElementById('pipStartBtn').textContent = 'Pause';
+      document.getElementById('ambientStartBtn').textContent = 'Pause';
+      document.getElementById('focusTimerStage').classList.add('is-running');
+      document.getElementById('watchFaceStatusPill').textContent = '🔥 IN FLOW';
+
+      if (state.autoSoundFocus && timer.phase === 'focus' && Object.keys(activeAudioNodes).length === 0) {
+        const saved = Object.entries(state.savedSoundMix || {}).filter(([, v]) => v > 0);
+        if (saved.length) saved.forEach(([id, v]) => setSoundTrackVolume(id, v));
+        else setSoundTrackVolume('rain', 45);
+      }
+
+      clearInterval(timer.intervalId);
+      timer.intervalId = setInterval(syncTimerNow, 250);
+      updateTimerDisplayUI();
+    }
+
+    function pauseTimer() {
+      if (timer.running) syncTimerNow();
+      timer.running = false;
+      clearInterval(timer.intervalId);
+      timer.intervalId = null;
+      nativeKeepScreenOn(false);
+      document.getElementById('primaryStartBtn').textContent = 'Start';
+      document.getElementById('pipStartBtn').textContent = 'Start';
+      document.getElementById('ambientStartBtn').textContent = 'Start';
+      document.getElementById('focusTimerStage').classList.remove('is-running');
+      document.getElementById('watchFaceStatusPill').textContent = '⚡ READY';
+      updateTimerDisplayUI();
+    }
+
+    function resetCurrentInterval() {
+      pauseTimer();
+      if (timer.method === 'stopwatch') timer.elapsedSeconds = 0;
+      else timer.remainingSeconds = timer.totalSeconds;
+      updateTimerDisplayUI();
+    }
+
+    function skipCurrentInterval() {
+      if (timer.method === 'stopwatch') {
+        const mins = Math.max(1, Math.round(timer.elapsedSeconds / 60));
+        if (timer.elapsedSeconds > 10) recordFocusMinutes(mins);
+        resetCurrentInterval();
+        showToast(timer.elapsedSeconds > 10 ? `Logged ${mins}m stopwatch focus ✓` : 'Stopwatch reset');
+        return;
+      }
+      handleTimerComplete();
+    }
+
+    function handleTimerComplete() {
+      pauseTimer();
+      playCompletionChime();
+      nativeVibrate(120);
+      const minsCompleted = Math.max(1, Math.round(timer.totalSeconds / 60));
+      const todayKey = getLocalDateKey();
+
+      if (timer.phase === 'focus') {
+        recordFocusMinutes(minsCompleted);
+        timer.cycleTallies = (timer.cycleTallies + 1) % 4;
+        timer.sessionFocusMins += minsCompleted;
+        timer.sessionTimersDone += 1;
+        document.getElementById('endSessionBtn').classList.remove('hidden');
+        renderTallyIcons();
+        launchConfetti();
+        sendBrowserNotification('Focus Complete! 🎉', `Great job! Logged ${minsCompleted}m of ${state.activeSubject}.`);
+        showToast(`Focus complete! +${minsCompleted}m logged 🎉`);
+        switchTimerPhase(timer.cycleTallies === 0 ? 'longBreak' : 'shortBreak');
+      } else {
+        if (!state.statsByDate[todayKey]) state.statsByDate[todayKey] = { focusMins: 0, breakMins: 0, tasksDone: 0, sessions: 0 };
+        state.statsByDate[todayKey].breakMins += minsCompleted;
+        saveState();
+        sendBrowserNotification('Break Finished ⚡', 'Ready to jump back into focus!');
+        showToast('Break finished — ready to focus! ⚡');
+        switchTimerPhase('focus');
+      }
+    }
+
+    function recordFocusMinutes(mins) {
+      const todayKey = getLocalDateKey();
+      if (!state.statsByDate[todayKey]) state.statsByDate[todayKey] = { focusMins: 0, breakMins: 0, tasksDone: 0, sessions: 0 };
+      state.statsByDate[todayKey].focusMins += mins;
+      state.statsByDate[todayKey].sessions += 1;
+      const subj = state.activeSubject || 'Study';
+      state.subjectMinutes[subj] = (state.subjectMinutes[subj] || 0) + mins;
+
+      const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !state.use24Hour });
+      state.recentSessions = state.recentSessions || [];
+      state.recentSessions.unshift({ subject: subj, mins, time: timeLabel, date: todayKey });
+      state.recentSessions = state.recentSessions.slice(0, 15);
+
+      saveState();
+      updateDailyGoalUI();
+      updateStreakBadges();
+      renderStatsPanel();
+    }
+
+    function endActiveSession() {
+      pauseTimer();
+      showToast(`Session wrapped: ${timer.sessionFocusMins}m across ${timer.sessionTimersDone} sprint(s) ✨`);
+      timer.sessionFocusMins = 0;
+      timer.sessionTimersDone = 0;
+      document.getElementById('endSessionBtn').classList.add('hidden');
+    }
+
+    function updateTimerDisplayUI() {
+      const secs = timer.method === 'stopwatch' ? timer.elapsedSeconds : timer.remainingSeconds;
+      const formatted = formatSeconds(secs);
+      document.getElementById('standardTimerDisplay').textContent = formatted;
+      document.getElementById('pipTimeDisplay').textContent = formatted;
+      document.getElementById('ambientMiniTimer').textContent = formatted;
+
+      const [mm, ss] = formatted.split(':');
+      document.getElementById('flipMinutes').textContent = mm;
+      document.getElementById('flipSeconds').textContent = ss;
+
+      document.getElementById('standardTimerDisplay').classList.toggle('hidden', !!state.flipClock);
+      document.getElementById('flipTimerDisplay').classList.toggle('hidden', !state.flipClock);
+
+      const pct = timer.totalSeconds > 0 ? Math.min(100, Math.max(0, ((timer.totalSeconds - timer.remainingSeconds) / timer.totalSeconds) * 100)) : 0;
+      document.getElementById('timerProgressFill').style.width = `${pct}%`;
+      document.title = timer.running ? `${formatted} — Flocus` : 'Flocus Plus — Aesthetic Focus Dashboard';
+    }
+
+    function renderTallyIcons() {
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        html += `<span class="${i < timer.cycleTallies ? 'opacity-100 scale-110' : 'opacity-30'} transition">🍅</span>`;
+      }
+      document.getElementById('tallyIconsRow').innerHTML = html;
+    }
+
+    function renderSubjectTags() {
+      const subjects = [
+        ['Study', '📚'], ['Coding', '💻'], ['Exam Prep', '🎯'], ['Deep Work', '🧠'], ['Writing', '✍️']
+      ];
+      document.getElementById('subjectTagsRow').innerHTML = subjects.map(([name, icon]) => {
+        const active = state.activeSubject === name;
+        return `<button type="button" onclick="state.activeSubject='${name}'; renderSubjectTags(); saveState();" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition ${active ? 'bg-violet-500 text-white' : 'glass-pill text-white/75'}">${icon} ${name}</button>`;
+      }).join('');
+    }
+
+    function quickLaunchFlow(method, mins) {
+      switchWorkspaceMode('focus');
+      setTimerMethod(method);
+      if (method === 'pomodoro') {
+        timer.totalSeconds = mins * 60;
+        timer.remainingSeconds = timer.totalSeconds;
+        updateTimerDisplayUI();
+      }
+      startTimer();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && timer.running) syncTimerNow();
+    });
+
+    // =========================================================================
+    // 6. TASKS, DAILY HABITS, FLASHCARDS, GOAT & ANALYTICS
+    // =========================================================================
+    function renderTasks() {
+      const list = state.tasks || [];
+      const openTasks = list.filter(t => !t.completed);
+      const totalMins = openTasks.reduce((acc, t) => acc + (Number(t.mins) || 25), 0);
+
+      document.getElementById('taskWorkloadSummary').textContent = `${openTasks.length} active • ${totalMins}m estimated`;
+      document.getElementById('homeTasksCountBadge').textContent = `${openTasks.length} open`;
+
+      const topTask = openTasks[0];
+      const topLabel = topTask ? `${topTask.emoji} ${topTask.title}` : '✨ All priorities completed!';
+      document.getElementById('homeTopTaskTitle').textContent = topLabel;
+      document.getElementById('pinnedPriorityText').textContent = topLabel;
+      document.getElementById('pipTaskText').textContent = topLabel;
+      document.getElementById('pipTaskText').classList.toggle('hidden', !state.taskInPip || !topTask);
+
+      document.getElementById('tasksListContainer').innerHTML = list.length ? list.map(t => `
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2.5 ${t.completed ? 'opacity-50' : ''}">
+          <button type="button" onclick="toggleTaskDone('${escapeHtml(t.id)}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+            <span class="w-5 h-5 rounded-full border border-white/35 flex items-center justify-center text-xs shrink-0 ${t.completed ? 'bg-emerald-500 border-emerald-400 text-slate-950 font-bold' : ''}">${t.completed ? '✓' : ''}</span>
+            <span class="text-xs font-semibold truncate ${t.completed ? 'line-through' : ''}">${escapeHtml(t.emoji)} ${escapeHtml(t.title)}</span>
+          </button>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 shrink-0">${Number(t.mins) || 25}m</span>
+          <button type="button" onclick="deleteTask('${escapeHtml(t.id)}')" class="text-white/40 hover:text-rose-400 text-xs px-1">✕</button>
+        </div>
+      `).join('') : '<p class="text-xs text-white/50 text-center py-4">No tasks yet — add your #1 focus priority above.</p>';
+
+      renderDailyHabits();
+    }
+
+    function addNewTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if (!title) return;
+      const emoji = document.getElementById('newTaskEmoji').value.trim() || '🎯';
+      const mins = Math.max(1, Math.min(300, Number(document.getElementById('newTaskMins').value) || 25));
+      state.tasks.unshift({ id: 't_' + Date.now(), title, emoji, mins, completed: false });
+      document.getElementById('newTaskTitle').value = '';
+      renderTasks();
+      saveState();
+    }
+
+    function toggleTaskDone(id) {
+      const todayKey = getLocalDateKey();
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      if (t.completed) {
+        if (!state.statsByDate[todayKey]) state.statsByDate[todayKey] = { focusMins: 0, breakMins: 0, tasksDone: 0, sessions: 0 };
+        state.statsByDate[todayKey].tasksDone += 1;
+        nativeVibrate(45);
+        launchConfetti();
+        showToast('Priority completed! 🎉');
+      }
+      renderTasks();
+      saveState();
+    }
+
+    function deleteTask(id) {
+      state.tasks = (state.tasks || []).filter(t => t.id !== id);
+      renderTasks();
+      saveState();
+    }
+
+    function completePinnedTask() {
+      const top = (state.tasks || []).find(t => !t.completed);
+      if (top) toggleTaskDone(top.id);
+    }
+
+    function renderDailyHabits() {
+      const todayKey = getLocalDateKey();
+      const habits = state.dailyHabits || [];
+      document.getElementById('dailyHabitsList').innerHTML = habits.map(h => {
+        const doneToday = h.doneDate === todayKey;
+        return `<div class="flex items-center justify-between p-2 rounded-xl bg-black/25 text-xs">
+          <button type="button" onclick="toggleDailyHabit('${escapeHtml(h.id)}')" class="flex items-center gap-2 text-left flex-1 min-w-0">
+            <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${doneToday ? 'bg-amber-400 text-slate-950 font-extrabold' : 'border border-white/30'}">${doneToday ? '✓' : ''}</span>
+            <span class="truncate ${doneToday ? 'line-through text-white/55' : ''}">${escapeHtml(h.title)}</span>
+          </button>
+          <button type="button" onclick="deleteDailyHabit('${escapeHtml(h.id)}')" class="text-white/40 hover:text-rose-400 px-1">✕</button>
+        </div>`;
+      }).join('');
+    }
+
+    function addDailyHabit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('newHabitInput');
+      const title = inp.value.trim();
+      if (!title) return;
+      state.dailyHabits = state.dailyHabits || [];
+      state.dailyHabits.push({ id: 'h_' + Date.now(), title, doneDate: '' });
+      inp.value = '';
+      renderDailyHabits();
+      saveState();
+    }
+
+    function toggleDailyHabit(id) {
+      const todayKey = getLocalDateKey();
+      const h = (state.dailyHabits || []).find(x => x.id === id);
+      if (!h) return;
+      h.doneDate = h.doneDate === todayKey ? '' : todayKey;
+      if (h.doneDate === todayKey) {
+        nativeVibrate(25);
+        showToast('Daily ritual checked off ✨');
+      }
+      renderDailyHabits();
+      saveState();
+    }
+
+    function deleteDailyHabit(id) {
+      state.dailyHabits = (state.dailyHabits || []).filter(h => h.id !== id);
+      renderDailyHabits();
+      saveState();
+    }
+
+    // Active Recall Flashcards
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function renderFlashcards() {
+      const deck = state.flashcards || [];
+      const masteredCount = deck.filter(c => c.mastered).length;
+      document.getElementById('homeCardsMasteredBadge').textContent = `${masteredCount}/${deck.length} mastered`;
+
+      if (!deck.length) {
+        document.getElementById('flashcardProgressText').textContent = '0 cards in deck';
+        document.getElementById('fcCardBodyText').textContent = 'Add your first study flashcard below!';
+        document.getElementById('homeNextCardPreview').textContent = 'Create a flashcard deck';
+        return;
+      }
+
+      fcIndex = ((fcIndex % deck.length) + deck.length) % deck.length;
+      const card = deck[fcIndex];
+      document.getElementById('flashcardProgressText').textContent = `Card ${fcIndex + 1} of ${deck.length} • ${masteredCount} mastered`;
+      document.getElementById('fcSideBadge').textContent = fcFlipped ? 'ANSWER' : 'QUESTION';
+      document.getElementById('fcSideBadge').className = `px-2.5 py-1 rounded-full ${fcFlipped ? 'bg-emerald-500/30 text-emerald-200' : 'bg-violet-500/30 text-violet-200'}`;
+      document.getElementById('fcSubjectBadge').textContent = `📚 ${card.subject || 'Study'}`;
+      document.getElementById('fcCardBodyText').textContent = fcFlipped ? card.a : card.q;
+      document.getElementById('fcMasteredTag').textContent = card.mastered ? 'Status: Mastered ✓' : 'Status: Learning';
+      document.getElementById('homeNextCardPreview').textContent = card.q;
+    }
+
+    function flipActiveFlashcard() {
+      fcFlipped = !fcFlipped;
+      nativeVibrate(10);
+      renderFlashcards();
+    }
+
+    function prevFlashcard() {
+      fcIndex -= 1;
+      fcFlipped = false;
+      renderFlashcards();
+    }
+
+    function markFlashcardStatus(isMastered) {
+      const deck = state.flashcards || [];
+      if (!deck.length) return;
+      deck[fcIndex].mastered = isMastered;
+      fcIndex += 1;
+      fcFlipped = false;
+      renderFlashcards();
+      renderStatsPanel();
+      saveState();
+      if (isMastered) showToast('Card mastered! +Focus Score 🌟');
+    }
+
+    function addNewFlashcard(e) {
+      e.preventDefault();
+      const q = document.getElementById('fcNewQuestion').value.trim();
+      const a = document.getElementById('fcNewAnswer').value.trim();
+      if (!q || !a) return;
+      state.flashcards = state.flashcards || [];
+      state.flashcards.push({ id: 'fc_' + Date.now(), subject: state.activeSubject || 'Study', q, a, mastered: false });
+      document.getElementById('fcNewQuestion').value = '';
+      document.getElementById('fcNewAnswer').value = '';
+      fcIndex = state.flashcards.length - 1;
+      fcFlipped = false;
+      renderFlashcards();
+      saveState();
+      showToast('Flashcard saved offline 🃏');
+    }
+
+    function deleteCurrentFlashcard() {
+      const deck = state.flashcards || [];
+      if (!deck.length) return;
+      deck.splice(fcIndex, 1);
+      fcFlipped = false;
+      renderFlashcards();
+      saveState();
+    }
+
+    function handleNotesInput(val) {
+      state.notes = val;
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      document.getElementById('notesWordCount').textContent = `${words} word${words === 1 ? '' : 's'} • ${val.length} chars • Auto-saved offline`;
+      saveState();
+    }
+
+    // GOAT Motivation Hub
+    const GOAT_BOOSTS = [
+      { tag: 'MAMBA MENTALITY', text: '“Rest at the end, not in the middle.”', author: 'Kobe Bryant', icon: '🐍', headline: 'Outwork Everybody Quietly', drill: 'Silence notifications, start a 25m sprint, and finish the hardest task first.', q: 'kobe+bryant+mamba+mentality+motivation+shorts' },
+      { tag: 'RELENTLESS DRIVE', text: '“Talent without working hard is nothing.”', author: 'Cristiano Ronaldo', icon: '⚽', headline: 'Obsession Beats Talent', drill: 'Show up even when motivation is zero—consistency builds champions.', q: 'cristiano+ronaldo+hard+work+motivation+shorts' },
+      { tag: 'CHAMPION CLUTCH', text: '“I can accept failure, everyone fails at something. But I can’t accept not trying.”', author: 'Michael Jordan', icon: '🏀', headline: 'Zero Excuses Execution', drill: 'Commit 100% to your current study block right now.', q: 'michael+jordan+mentality+motivation+shorts' },
+      { tag: 'LASER FOCUS', text: '“The successful warrior is the average person, with laser-like focus.”', author: 'Bruce Lee', icon: '🥋', headline: 'Be Water, Stay Sharp', drill: 'Eliminate multitasking—one task, one timer, full intensity.', q: 'bruce+lee+focus+motivation+shorts' },
+      { tag: 'MENTAL TOUGHNESS', text: '“You are in danger of living a life so comfortable and soft that you will die without ever realizing your true potential.”', author: 'David Goggins', icon: '🔥', headline: 'Callus Your Mind', drill: 'Push through the first 5 minutes of resistance—flow lives on the other side.', q: 'david+goggins+stay+hard+motivation+shorts' },
+      { tag: 'CHASE GREATNESS', text: '“Self-belief and hard work will always earn you success.”', author: 'Virat Kohli', icon: '🏏', headline: '1% Better Every Day', drill: 'Treat every Pomodoro like a championship innings.', q: 'virat+kohli+discipline+motivation+shorts' },
+      { tag: 'NO SHORTCUTS', text: '“Hard work beats talent when talent fails to work hard.”', author: 'Kevin Durant', icon: '⚡', headline: 'Earn Your Confidence', drill: 'Preparation removes pressure—stack one more focused session.', q: 'hard+work+beats+talent+motivation+shorts' },
+      { tag: 'UNSTOPPABLE HABITS', text: '“We are what we repeatedly do. Excellence, then, is not an act, but a habit.”', author: 'Aristotle', icon: '🏛️', headline: 'Protect Your Streak', drill: 'Keep your daily streak alive—even 15 focused minutes counts.', q: 'discipline+consistency+motivation+shorts' }
+    ];
+    let goatIdx = 0;
+
+    function renderGoatBoost() {
+      const total = GOAT_BOOSTS.length;
+      const item = GOAT_BOOSTS[goatIdx % total];
+      document.getElementById('goatMantraTag').textContent = item.tag;
+      document.getElementById('goatMantraText').textContent = item.text;
+      document.getElementById('goatMantraAuthor').textContent = `— ${item.author}`;
+      document.getElementById('goatReelCounter').textContent = `${(goatIdx % total) + 1} / ${total}`;
+      document.getElementById('goatReelIcon').textContent = item.icon;
+      document.getElementById('goatReelHeadline').textContent = item.headline;
+      document.getElementById('goatReelDrill').textContent = item.drill;
+      document.getElementById('goatReelProgress').style.width = `${(((goatIdx % total) + 1) / total) * 100}%`;
+    }
+
+    function openGoatExternal() {
+      const item = GOAT_BOOSTS[goatIdx % GOAT_BOOSTS.length];
+      nativeOpenExternal(`https://www.youtube.com/results?search_query=${item.q}`);
+    }
+
+    function triggerGoatHypePulse() {
+      try {
+        ensureAudioCtx();
+        const now = audioCtx.currentTime;
+        [220, 277.18, 329.63, 440].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.14, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.45);
+        });
+        nativeVibrate(60);
+        showToast('🔥 GOAT Focus Pulse Activated!');
+      } catch (e) {}
+    }
+
+    function nextGoatBoost() {
+      goatIdx = (goatIdx + 1) % GOAT_BOOSTS.length;
+      renderGoatBoost();
+    }
+
+    // Stats, 28-Day Heatmap, Session Log & Focus Score
+    function computeFocusScore() {
+      const todayKey = getLocalDateKey();
+      const today = state.statsByDate[todayKey] || { focusMins: 0, breakMins: 0, tasksDone: 0 };
+      const goal = state.dailyGoalMins || 60;
+      const focusPart = Math.min(55, Math.round((today.focusMins / goal) * 55));
+      const taskPart = Math.min(20, today.tasksDone * 7);
+      const masteredCards = (state.flashcards || []).filter(c => c.mastered).length;
+      const cardPart = Math.min(10, masteredCards * 3);
+      const breakPart = today.breakMins > 0 ? 15 : 0;
+      return Math.min(100, focusPart + taskPart + cardPart + breakPart);
+    }
+
+    function renderStatsPanel() {
+      const todayKey = getLocalDateKey();
+      const todayMins = state.statsByDate[todayKey]?.focusMins || 0;
+      const score = computeFocusScore();
+      document.getElementById('statTodayMins').textContent = `${todayMins}m`;
+      document.getElementById('statFocusScore').textContent = `${score}/100`;
+
+      let cellsHtml = '';
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      for (let i = 27; i >= 0; i--) {
+        const d = new Date(base);
+        d.setDate(base.getDate() - i);
+        const key = getLocalDateKey(d);
+        const mins = state.statsByDate[key]?.focusMins || 0;
+        const bg = mins === 0 ? 'bg-white/10' : mins < 30 ? 'bg-violet-500/40' : mins < 60 ? 'bg-violet-500/75' : 'bg-emerald-400';
+        cellsHtml += `<div title="${key}: ${mins}m" class="h-6 rounded-md ${bg} border border-white/10"></div>`;
+      }
+      document.getElementById('streakHeatmapGrid').innerHTML = cellsHtml;
+
+      const entries = Object.entries(state.subjectMinutes || {});
+      const maxM = Math.max(1, ...entries.map(([, m]) => m));
+      document.getElementById('subjectBreakdownBars').innerHTML = entries.map(([subj, m]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><span>${escapeHtml(subj)}</span><span class="font-mono text-white/70">${m}m</span></div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-violet-400" style="width:${Math.round((m / maxM) * 100)}%"></div></div>
+        </div>
+      `).join('');
+
+      const logs = state.recentSessions || [];
+      document.getElementById('recentSessionsLogList').innerHTML = logs.length ? logs.map(s => `
+        <div class="flex items-center justify-between text-[11px] p-2 rounded-xl bg-black/25">
+          <span class="font-semibold">${escapeHtml(s.subject)}</span>
+          <span class="text-white/55">${escapeHtml(s.time)} • <strong class="text-violet-300">+${Number(s.mins) || 0}m</strong></span>
+        </div>
+      `).join('') : '<p class="text-[11px] text-white/45">Complete a focus sprint to log your first session.</p>';
+    }
+
+    // =========================================================================
+    // 7. FRIENDS ARENA & VISUAL CHALLENGE CARD
+    // =========================================================================
+    function getWeeklyMinutes() {
+      let sum = 0;
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() - i);
+        sum += state.statsByDate[getLocalDateKey(d)]?.focusMins || 0;
+      }
+      return sum;
+    }
+
+    function copyMyChallengeCode() {
+      const payload = {
+        name: state.userName,
+        weeklyMins: getWeeklyMinutes(),
+        streak: calculateStreak(),
+        score: computeFocusScore()
+      };
+      const code = 'FLOCUS:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      copyTextSafe(code);
+      showToast('Challenge code copied! Send to friends 📤');
+    }
+
+    function importFriendChallengeCode() {
+      const raw = document.getElementById('friendCodeInput').value.trim();
+      if (!raw.startsWith('FLOCUS:')) {
+        showToast('Invalid FLOCUS:... challenge code');
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw.slice(7)))));
+        const safeFriend = {
+          name: String(decoded.name || 'Friend').slice(0, 40),
+          weeklyMins: Math.max(0, Number(decoded.weeklyMins) || 0),
+          streak: Math.max(0, Number(decoded.streak) || 0),
+          score: Math.max(0, Math.min(100, Number(decoded.score) || 0))
+        };
+        const existing = state.friends.find(f => f.name === safeFriend.name);
+        if (existing) Object.assign(existing, safeFriend);
+        else state.friends.push(safeFriend);
+        document.getElementById('friendCodeInput').value = '';
+        renderFriendsLeaderboard();
+        saveState();
+        showToast(`Synced ${safeFriend.name}'s stats ✓`);
+      } catch (e) {
+        showToast('Could not read challenge code');
+      }
+    }
+
+    function renderFriendsLeaderboard() {
+      const me = { name: `${state.userName} (You)`, weeklyMins: getWeeklyMinutes(), streak: calculateStreak(), score: computeFocusScore(), isMe: true };
+      const all = [me, ...(state.friends || [])].sort((a, b) => b.weeklyMins - a.weeklyMins);
+
+      document.getElementById('cardPlayerName').textContent = state.userName;
+      document.getElementById('cardPlayerStats').textContent = `Weekly: ${me.weeklyMins}m • Streak: ${me.streak}d • Score: ${me.score}`;
+
+      document.getElementById('friendsLeaderboardList').innerHTML = all.map((p, idx) => `
+        <div class="p-3 rounded-2xl border flex items-center justify-between ${p.isMe ? 'bg-violet-500/20 border-violet-400/40' : 'bg-white/5 border-white/10'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono font-extrabold text-xs w-5 shrink-0">#${idx + 1}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[10px] text-white/65">🔥 ${Number(p.streak) || 0}d streak • Score ${Number(p.score) || 0}</p>
+            </div>
+          </div>
+          <span class="font-mono font-extrabold text-xs text-amber-300 shrink-0">${Number(p.weeklyMins) || 0}m</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleChallengeCardPreview() {
+      document.getElementById('visualChallengeCardBox').classList.toggle('hidden');
+    }
+
+    function downloadChallengeCardPng() {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 340;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 640, 340);
+      g.addColorStop(0, '#312e81'); g.addColorStop(0.5, '#6d28d9'); g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 640, 340);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`FLOCUS ARENA — ${state.userName}`, 36, 72);
+      ctx.font = '22px monospace';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`Weekly Focus: ${getWeeklyMinutes()} mins`, 36, 140);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText(`Active Streak: ${calculateStreak()} days  |  Score: ${computeFocusScore()}/100`, 36, 190);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('Flocus Plus • Offline-First Android App', 36, 285);
+      const safeSlug = String(state.userName || 'friend').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      nativeDownloadFile(`flocus-card-${safeSlug}.png`, c.toDataURL('image/png'), 'image/png', true);
+    }
+
+    // =========================================================================
+    // 8. LOGIN GATEWAY, MULTI-PROFILE & FACTORY RESET
+    // =========================================================================
+    let gatewayDraftMemoji = { ...defaultMemoji };
+
+    function setGatewayAuthTab(tab) {
+      const isSign = tab === 'signin';
+      document.getElementById('gwSignInPane').classList.toggle('hidden', !isSign);
+      document.getElementById('gwCreatePane').classList.toggle('hidden', isSign);
+      document.getElementById('gwTabSignIn').className = `py-2 rounded-xl font-bold text-xs transition ${isSign ? 'bg-white text-slate-950' : 'text-white/75 hover:text-white'}`;
+      document.getElementById('gwTabCreate').className = `py-2 rounded-xl font-bold text-xs transition ${!isSign ? 'bg-white text-slate-950' : 'text-white/75 hover:text-white'}`;
+      if (!isSign) {
+        document.getElementById('gwMemojiPreview').innerHTML = buildWatchMemojiSvg(gatewayDraftMemoji);
+      }
+    }
+
+    function shuffleGatewayMemoji() {
+      gatewayDraftMemoji = {
+        bg: Math.floor(Math.random() * MEMOJI_OPTS.bgs.length),
+        skin: Math.floor(Math.random() * MEMOJI_OPTS.skins.length),
+        hair: Math.floor(Math.random() * MEMOJI_OPTS.hairs.length),
+        hairColor: Math.floor(Math.random() * MEMOJI_OPTS.hairColors.length),
+        eyes: Math.floor(Math.random() * MEMOJI_OPTS.eyeColors.length),
+        expr: Math.floor(Math.random() * MEMOJI_OPTS.exprs.length),
+        gear: Math.floor(Math.random() * MEMOJI_OPTS.gears.length),
+        outfit: Math.floor(Math.random() * MEMOJI_OPTS.outfits.length),
+        pose: Math.floor(Math.random() * MEMOJI_OPTS.poses.length),
+        photoDataUrl: ''
+      };
+      document.getElementById('gwMemojiPreview').innerHTML = buildWatchMemojiSvg(gatewayDraftMemoji);
+    }
+
+    function toggleGwPasswordVisibility() {
+      const inp = document.getElementById('gwPassInput');
+      const btn = document.getElementById('gwPassToggleBtn');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function renderGatewayProfiles() {
+      const box = document.getElementById('gatewaySavedProfiles');
+      if (!box) return;
+      box.innerHTML = (state.profiles || []).map(p => `
+        <button type="button" onclick="switchDeviceProfile('${escapeHtml(p.id)}', true)" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-between text-left">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${escapeHtml(p.name)}</p>
+            <p class="text-[10px] text-white/60 truncate">${escapeHtml(p.role || 'Focus Member')}</p>
+          </div>
+          <span class="text-xs text-violet-300 font-bold shrink-0">Enter →</span>
+        </button>
+      `).join('');
+    }
+
+    function signInWithProvider(provider) {
+      state.userName = `${provider} Explorer`;
+      state.userRole = `${provider} Workspace`;
+      state.hasEnteredApp = true;
+      saveState();
+      initApp();
+      enterAppFromGateway();
+      showToast(`Signed in with ${provider} ✓`);
+    }
+
+    function handleGatewayEmailLogin(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('gwNameInput').value.trim();
+      const emailVal = document.getElementById('gwEmailInput').value.trim();
+      if (nameVal) state.userName = nameVal.slice(0, 40);
+      else if (emailVal) state.userName = emailVal.split('@')[0].slice(0, 40);
+      state.hasEnteredApp = true;
+      saveState();
+      initApp();
+      enterAppFromGateway();
+      showToast(`Welcome back, ${state.userName}! ✨`);
+    }
+
+    async function createProfileFromGateway() {
+      const name = (document.getElementById('gwNewProfileName').value.trim() || 'Scholar').slice(0, 40);
+      const role = document.getElementById('gwNewProfileRole').value;
+      const goal = Math.max(15, Math.min(720, Number(document.getElementById('gwNewProfileGoal').value) || 60));
+      const newId = 'prof_' + Date.now();
+      const fresh = JSON.parse(JSON.stringify(defaultState));
+      fresh.activeProfileId = newId;
+      fresh.hasEnteredApp = true;
+      fresh.userName = name;
+      fresh.userRole = role;
+      fresh.dailyGoalMins = goal;
+      fresh.memoji = { ...gatewayDraftMemoji };
+      fresh.profiles = [...state.profiles, { id: newId, name, role }];
+      state = fresh;
+      await saveState();
+      initApp();
+      enterAppFromGateway();
+      showToast(`Created profile for ${name} ✨`);
+    }
+
+    function enterAppFromGateway() {
+      state.hasEnteredApp = true;
+      saveState();
+      document.getElementById('authGatewayScreen').classList.add('hidden');
+    }
+
+    function openAuthGatewayFromProfile() {
+      closeAllPanels();
+      renderGatewayProfiles();
+      document.getElementById('authGatewayScreen').classList.remove('hidden');
+    }
+
+    async function switchDeviceProfile(pid, closeGateway = false) {
+      await saveState();
+      const loaded = await OfflineDB.get('flocus_profile_data_' + pid);
+      if (loaded) {
+        state = { ...JSON.parse(JSON.stringify(defaultState)), ...loaded, activeProfileId: pid, profiles: state.profiles };
+      } else {
+        state.activeProfileId = pid;
+      }
+      if (closeGateway) state.hasEnteredApp = true;
+      await saveState();
+      initApp();
+      if (closeGateway) enterAppFromGateway();
+      showToast(`Switched to ${state.userName} ✓`);
+    }
+
+    async function createNewSeparateProfile() {
+      const newId = 'prof_' + Date.now();
+      const count = state.profiles.length + 1;
+      const name = `Profile ${count}`;
+      const updatedList = [...state.profiles, { id: newId, name, role: 'Focus Sprinter' }];
+      await saveState();
+      const fresh = JSON.parse(JSON.stringify(defaultState));
+      fresh.activeProfileId = newId;
+      fresh.hasEnteredApp = true;
+      fresh.userName = name;
+      fresh.profiles = updatedList;
+      state = fresh;
+      await saveState();
+      initApp();
+      showToast(`Created ${name} ✓`);
+    }
+
+    function renderProfilePanel() {
+      document.getElementById('profileNameInput').value = state.userName || 'Friend';
+      document.getElementById('profileDailyGoalInput').value = state.dailyGoalMins || 60;
+      document.getElementById('profileBioInput').value = state.userBio || '';
+      renderMemojiStudioControls();
+
+      document.getElementById('profilesListContainer').innerHTML = (state.profiles || []).map(p => {
+        const active = p.id === state.activeProfileId;
+        return `<div class="p-2.5 rounded-xl border flex items-center justify-between ${active ? 'bg-violet-500/20 border-violet-400/40' : 'bg-white/5 border-white/10'}">
+          <span class="text-xs font-bold truncate">${escapeHtml(p.name)} ${active ? '(Active)' : ''}</span>
+          ${!active ? `<button type="button" onclick="switchDeviceProfile('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">Switch</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function updateProfileFields() {
+      state.userName = (document.getElementById('profileNameInput').value.trim() || 'Friend').slice(0, 40);
+      state.dailyGoalMins = Math.max(10, Math.min(720, Number(document.getElementById('profileDailyGoalInput').value) || 60));
+      state.userBio = document.getElementById('profileBioInput').value;
+      updateClockDisplays();
+      updateDailyGoalUI();
+      saveState();
+    }
+
+    function triggerFactoryReset() {
+      closeAllPanels();
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function confirmFactoryReset() {
+      closeResetConfirmModal();
+      pauseTimer();
+      stopAllSounds();
+      await OfflineDB.clearAll();
+      await OfflineDB.set('__reset_epoch', APP_RESET_EPOCH);
+      state = JSON.parse(JSON.stringify(defaultState));
+      await saveState();
+      initApp();
+      renderGatewayProfiles();
+      setGatewayAuthTab('signin');
+      document.getElementById('authGatewayScreen').classList.remove('hidden');
+      showToast('App & data completely restarted fresh ✨');
+    }
+
+    // =========================================================================
+    // 9. WORKSPACE MODES, PANELS, CLOCKS & UTILITIES
+    // =========================================================================
+    function switchWorkspaceMode(mode) {
+      state.workspaceMode = mode;
+      document.getElementById('viewHome').classList.toggle('hidden', mode !== 'home');
+      document.getElementById('viewFocus').classList.toggle('hidden', mode !== 'focus');
+      document.getElementById('viewFocus').classList.toggle('flex', mode === 'focus');
+      document.getElementById('viewAmbient').classList.toggle('hidden', mode !== 'ambient');
+      document.getElementById('viewAmbient').classList.toggle('flex', mode === 'ambient');
+
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = `mode-pill px-3 py-2 rounded-full text-xs font-bold transition ${active ? 'bg-white text-slate-950' : 'text-white/80 hover:text-white'}`;
+      });
+      applyModeWallpaper();
+      saveState();
+    }
+
+    function openPanel(panelId) {
+      closeAllPanels();
+      const el = document.getElementById(panelId);
+      if (el) {
+        el.classList.remove('hidden');
+        document.getElementById('panelBackdrop').classList.remove('hidden');
+      }
+      if (panelId === 'statsPanel') renderStatsPanel();
+      if (panelId === 'competePanel') renderFriendsLeaderboard();
+      if (panelId === 'profilePanel') renderProfilePanel();
+      if (panelId === 'flashcardsPanel') renderFlashcards();
+    }
+
+    function closeAllPanels() {
+      document.querySelectorAll('.drawer-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panelBackdrop').classList.add('hidden');
+    }
+
+    function toggleClearMode() {
+      document.body.classList.toggle('clear-mode');
+    }
+
+    function toggleFullScreen() {
+      if (hasNative() && typeof window.AndroidBridge.toggleFullscreen === 'function') {
+        window.AndroidBridge.toggleFullscreen();
+        return;
+      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    // Called from Android MainActivity onBackPressed / OnBackPressedCallback
+    window.handleAndroidBackPress = function () {
+      const resetModal = document.getElementById('resetConfirmModal');
+      if (resetModal && !resetModal.classList.contains('hidden')) {
+        closeResetConfirmModal();
+        return true;
+      }
+      if (document.body.classList.contains('clear-mode')) {
+        toggleClearMode();
+        return true;
+      }
+      const openDrawer = document.querySelector('.drawer-panel:not(.hidden)');
+      if (openDrawer) {
+        closeAllPanels();
+        return true;
+      }
+      if (state.workspaceMode !== 'home') {
+        switchWorkspaceMode('home');
+        return true;
+      }
+      return false;
+    };
+
+    function togglePipWidget(force) {
+      const box = document.getElementById('pipFloatingBox');
+      const show = typeof force === 'boolean' ? force : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+    }
+
+    let breathingInterval = null;
+    function toggleBoxBreathing() {
+      const box = document.getElementById('boxBreathingWidget');
+      const hidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !hidden);
+      clearInterval(breathingInterval);
+      if (hidden) {
+        const phases = [
+          ['Inhale 4s', 'scale(1.22)'],
+          ['Hold 4s', 'scale(1.22)'],
+          ['Exhale 4s', 'scale(0.92)'],
+          ['Hold 4s', 'scale(0.92)']
+        ];
+        let step = 0;
+        const runStep = () => {
+          const [lbl, tf] = phases[step % 4];
+          document.getElementById('breathingPhaseLabel').textContent = lbl;
+          document.getElementById('breathingCircle').style.transform = tf;
+          step++;
+        };
+        runStep();
+        breathingInterval = setInterval(runStep, 4000);
+      }
+    }
+
+    function updateMilestoneUI() {
+      const pill = document.getElementById('topMilestonePill');
+      const textEl = document.getElementById('topMilestoneText');
+      if (!state.milestoneDate) {
+        pill.classList.add('hidden');
+        return;
+      }
+      const target = new Date(state.milestoneDate + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+      pill.classList.remove('hidden');
+      textEl.textContent = `${state.milestoneTitle || 'Milestone'} • ${diffDays}d`;
+    }
+
+    function updateClockDisplays() {
+      const now = new Date();
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const greet = hrs < 12 ? 'Good morning' : hrs < 18 ? 'Good afternoon' : 'Good evening';
+      if (!state.use24Hour) hrs = hrs % 12 || 12;
+      const timeStr = `${String(hrs).padStart(2, '0')}:${mins}`;
+
+      document.getElementById('homeClock').textContent = timeStr;
+      document.getElementById('watchFaceClock').textContent = timeStr;
+      document.getElementById('homeGreeting').textContent = `${greet}, ${state.userName}.`;
+      document.getElementById('topProfileName').textContent = state.userName;
+      document.getElementById('homeRolePill').textContent = state.userRole || 'Deep Work Scholar';
+      document.getElementById('homeMissionLine').textContent = state.userBio || 'Stay consistent, protect your focus blocks.';
+      document.getElementById('homeDateLabel').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    }
+
+    function updateDailyGoalUI() {
+      const todayMins = state.statsByDate[getLocalDateKey()]?.focusMins || 0;
+      const goal = state.dailyGoalMins || 60;
+      const pct = Math.min(100, Math.round((todayMins / goal) * 100));
+      document.getElementById('topDailyGoalText').textContent = `${todayMins}/${goal}m`;
+      document.getElementById('homeGoalPctText').textContent = `${pct}%`;
+      document.getElementById('homeGoalStatText').textContent = `${todayMins} / ${goal} mins`;
+      document.getElementById('homeGoalProgressBar').style.width = `${pct}%`;
+
+      const circ = 56.55;
+      document.getElementById('topDailyGoalRing').style.strokeDashoffset = circ - (pct / 100) * circ;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 365; i++) {
+        const key = getLocalDateKey(d);
+        if ((state.statsByDate[key]?.focusMins || 0) > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else if (i === 0) {
+          d.setDate(d.getDate() - 1);
+        } else break;
+      }
+      return streak;
+    }
+
+    function updateStreakBadges() {
+      const s = calculateStreak();
+      document.getElementById('topStreakCount').textContent = `${s}d`;
+      document.getElementById('statStreakDays').textContent = `🔥 ${s}d`;
+      document.getElementById('watchFaceStreak').textContent = `🔥 ${s}d Streak`;
+    }
+
+    const QUOTES = [
+      '“Discipline is choosing between what you want now and what you want most.”',
+      '“Focus is saying no to a hundred other good ideas.”',
+      '“One hour of deep, uninterrupted flow beats four hours of distracted work.”',
+      '“You do not rise to the level of your goals; you fall to the level of your systems.”'
+    ];
+    let qIdx = 0;
+    function cycleQuote() {
+      qIdx = (qIdx + 1) % QUOTES.length;
+      document.getElementById('homeQuoteText').textContent = QUOTES[qIdx];
+      document.getElementById('focusQuoteText').textContent = QUOTES[qIdx];
+    }
+    function copyActiveQuote() {
+      copyTextSafe(document.getElementById('homeQuoteText').textContent);
+      showToast('Quote copied 📋');
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBanner');
+      document.getElementById('toastInner').textContent = msg;
+      box.style.opacity = '1';
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.opacity = '0'; }, 2600);
+    }
+
+    function parseStreamEmbedUrl(rawInput) {
+      let parsed;
+      try { parsed = new URL(rawInput.trim()); } catch (e) { return null; }
+      if (!['https:', 'http:'].includes(parsed.protocol)) return null;
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+
+      if (host === 'open.spotify.com') {
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        const cleaned = parts[0] && parts[0].startsWith('intl-') ? parts.slice(1) : parts;
+        if (cleaned[0] === 'embed' && cleaned[1] && cleaned[2]) {
+          return `https://open.spotify.com/embed/${encodeURIComponent(cleaned[1])}/${encodeURIComponent(cleaned[2])}`;
+        }
+        if (['track', 'album', 'playlist', 'episode', 'show', 'artist'].includes(cleaned[0]) && /^[a-zA-Z0-9]+$/.test(cleaned[1] || '')) {
+          return `https://open.spotify.com/embed/${cleaned[0]}/${cleaned[1]}`;
+        }
+        return null;
+      }
+      if (host === 'youtu.be') {
+        const id = parsed.pathname.slice(1).split('/')[0];
+        return /^[a-zA-Z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null;
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+        const v = parsed.searchParams.get('v');
+        if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return `https://www.youtube-nocookie.com/embed/${v}?rel=0`;
+        const pm = parsed.pathname.match(/^\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]{11})/);
+        if (pm) return `https://www.youtube-nocookie.com/embed/${pm[1]}?rel=0`;
+        const list = parsed.searchParams.get('list');
+        if (list && /^[a-zA-Z0-9_-]+$/.test(list)) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}`;
+        return null;
+      }
+      if (host === 'soundcloud.com' || host === 'm.soundcloud.com') {
+        return `https://w.soundcloud.com/player/?url=${encodeURIComponent(parsed.href)}&color=%238b5cf6&auto_play=false`;
+      }
+      return null;
+    }
+
+    function loadCustomMusicStream(explicitUrl) {
+      const input = document.getElementById('customStreamUrlInput');
+      const url = (explicitUrl ?? input.value).trim();
+      if (!url) return;
+      const embed = parseStreamEmbedUrl(url);
+      if (!embed) {
+        showToast('Paste a valid Spotify, YouTube, or SoundCloud link');
+        return;
+      }
+      document.getElementById('musicPlayerFrame').src = embed;
+      if (!state.pinnedPlaylists.some(p => p.url === url)) {
+        state.pinnedPlaylists.unshift({ title: url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 38), url });
+        renderPinnedPlaylists();
+        saveState();
+      }
+      showToast('Stream loaded 🎵');
+    }
+
+    function renderPinnedPlaylists() {
+      document.getElementById('pinnedPlaylistsList').innerHTML = (state.pinnedPlaylists || []).map((pl, idx) => `
+        <button type="button" onclick="loadPinnedPlaylist(${idx})" class="w-full p-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-left text-xs font-semibold truncate">🎵 ${escapeHtml(pl.title)}</button>
+      `).join('');
+    }
+
+    function loadPinnedPlaylist(idx) {
+      const pl = state.pinnedPlaylists[idx];
+      if (!pl) return;
+      document.getElementById('customStreamUrlInput').value = pl.url;
+      loadCustomMusicStream(pl.url);
+    }
+
+    function saveSettingsFromUI() {
+      state.durations.focus = Math.max(1, Math.min(180, Number(document.getElementById('setFocusMins').value) || 25));
+      state.durations.shortBreak = Math.max(1, Math.min(60, Number(document.getElementById('setShortMins').value) || 5));
+      state.durations.longBreak = Math.max(1, Math.min(90, Number(document.getElementById('setLongMins').value) || 15));
+      state.durations.countdown = Math.max(1, Math.min(240, Number(document.getElementById('setCountdownMins').value) || 30));
+      state.milestoneTitle = document.getElementById('setMilestoneTitle').value.trim() || 'Final Exams';
+      state.milestoneDate = document.getElementById('setMilestoneDate').value;
+      state.flipClock = document.getElementById('setFlipClock').checked;
+      state.use24Hour = document.getElementById('set24Hour').checked;
+      state.autoSoundFocus = document.getElementById('setAutoSoundFocus').checked;
+      state.taskInPip = document.getElementById('setTaskInPip').checked;
+      state.keepAwake = document.getElementById('setKeepAwake').checked;
+      if (timer.running) nativeKeepScreenOn(state.keepAwake);
+      setTimerMethod(timer.method);
+      updateClockDisplays();
+      updateMilestoneUI();
+      renderTasks();
+      saveState();
+    }
+
+    function requestNotificationPerm(enabled) {
+      state.browserNotifs = enabled;
+      if (enabled && hasNative() && typeof window.AndroidBridge.requestNotificationPermission === 'function') {
+        try { window.AndroidBridge.requestNotificationPermission(); } catch (e) {}
+      } else if (enabled && 'Notification' in window) {
+        Notification.requestPermission().catch(() => {});
+      }
+      saveState();
+    }
+
+    function sendBrowserNotification(title, body) {
+      if (!state.browserNotifs) return;
+      try {
+        if (hasNative() && typeof window.AndroidBridge.showNotification === 'function') {
+          window.AndroidBridge.showNotification(title, body);
+          return;
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function exportBackupFile() {
+      nativeDownloadFile(`flocus-backup-${getLocalDateKey()}.json`, JSON.stringify(state, null, 2), 'application/json', false);
+    }
+
+    function importBackupFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid');
+          state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+          await saveState();
+          initApp();
+          showToast('Backup restored ✓');
+        } catch (err) {
+          showToast('Invalid backup JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    let confettiPieces = [];
+    let confettiAnimId = null;
+    function launchConfetti() {
+      if (REDUCED_MOTION) return;
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      for (let i = 0; i < 60; i++) {
+        confettiPieces.push({
+          x: c.width / 2, y: c.height / 2,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.8) * 14,
+          color: ['#a78bfa', '#f472b6', '#fbbf24', '#34d399'][Math.floor(Math.random() * 4)],
+          life: 60
+        });
+      }
+      if (confettiAnimId) return;
+      const step = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        confettiPieces = confettiPieces.filter(p => p.life > 0);
+        confettiPieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, 7, 7);
+        });
+        if (confettiPieces.length) confettiAnimId = requestAnimationFrame(step);
+        else { ctx.clearRect(0, 0, c.width, c.height); confettiAnimId = null; }
+      };
+      confettiAnimId = requestAnimationFrame(step);
+    }
+
+    function initDraggablePip() {
+      const box = document.getElementById('pipFloatingBox');
+      let dragging = false, ox = 0, oy = 0;
+      const start = (target, cx, cy) => {
+        if (target.closest('button')) return;
+        dragging = true;
+        const r = box.getBoundingClientRect();
+        ox = cx - r.left; oy = cy - r.top;
+      };
+      const move = (cx, cy) => {
+        if (!dragging) return;
+        box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, cx - ox)) + 'px';
+        box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, cy - oy)) + 'px';
+        box.style.right = 'auto'; box.style.bottom = 'auto';
+      };
+      box.addEventListener('mousedown', e => start(e.target, e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => dragging = false);
+      box.addEventListener('touchstart', e => start(e.target, e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      window.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      window.addEventListener('touchend', () => dragging = false);
+    }
+
+    function initMobileSwipeGestures() {
+      const area = document.getElementById('mainSwipeWorkspace');
+      let sx = 0, sy = 0, ignore = false;
+      area.addEventListener('touchstart', e => {
+        ignore = Boolean(e.target.closest('[data-no-swipe="true"], input, textarea, select, button'));
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      area.addEventListener('touchend', e => {
+        if (ignore) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 75 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+        const modes = ['home', 'focus', 'ambient'];
+        const idx = modes.indexOf(state.workspaceMode);
+        if (dx < 0 && idx < 2) switchWorkspaceMode(modes[idx + 1]);
+        if (dx > 0 && idx > 0) switchWorkspaceMode(modes[idx - 1]);
+      }, { passive: true });
+    }
+
+    function updateOfflineStatus() {
+      const pill = document.getElementById('offlineStatusPill');
+      if (!pill) return;
+      pill.innerHTML = navigator.onLine
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Offline Ready'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline Mode';
+    }
+    window.addEventListener('online', updateOfflineStatus);
+    window.addEventListener('offline', updateOfflineStatus);
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'Escape') { window.handleAndroidBackPress(); return; }
+      if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+      if (e.key.toLowerCase() === 'c') toggleClearMode();
+      if (e.key.toLowerCase() === 'f') toggleFullScreen();
+    });
+
+    function initApp() {
+      syncAllAvatarSlots();
+      updateClockDisplays();
+      updateDailyGoalUI();
+      updateStreakBadges();
+      updateMilestoneUI();
+      renderSubjectTags();
+      renderTallyIcons();
+      renderTasks();
+      renderFlashcards();
+      renderThemesGrid();
+      renderSoundscapeList();
+      renderPinnedPlaylists();
+      renderGoatBoost();
+      renderStatsPanel();
+      renderFriendsLeaderboard();
+      renderProfilePanel();
+
+      document.getElementById('notepadTextarea').value = state.notes || '';
+      handleNotesInput(state.notes || '');
+      document.getElementById('setFocusMins').value = state.durations.focus || 25;
+      document.getElementById('setShortMins').value = state.durations.shortBreak || 5;
+      document.getElementById('setLongMins').value = state.durations.longBreak || 15;
+      document.getElementById('setCountdownMins').value = state.durations.countdown || 30;
+      document.getElementById('setMilestoneTitle').value = state.milestoneTitle || 'Final Exams';
+      document.getElementById('setMilestoneDate').value = state.milestoneDate || defaultMilestoneDate;
+      document.getElementById('setFlipClock').checked = !!state.flipClock;
+      document.getElementById('set24Hour').checked = !!state.use24Hour;
+      document.getElementById('setAutoSoundFocus').checked = !!state.autoSoundFocus;
+      document.getElementById('setTaskInPip').checked = state.taskInPip !== false;
+      document.getElementById('setBrowserNotifs').checked = state.browserNotifs !== false;
+      document.getElementById('setKeepAwake').checked = state.keepAwake !== false;
+
+      if (state.hasEnteredApp) {
+        document.getElementById('authGatewayScreen').classList.add('hidden');
+      }
+
+      setTimerMethod(timer.method);
+      switchWorkspaceMode(state.workspaceMode || 'home');
+    }
+
+    window.addEventListener('load', async () => {
+      try {
+        await loadStateFromDevice();
+        resizeBgCanvas();
+        animateBgLoop();
+        initDraggablePip();
+        initMobileSwipeGestures();
+        initApp();
+        updateOfflineStatus();
+        renderGatewayProfiles();
+        setGatewayAuthTab('signin');
+        setInterval(updateClockDisplays, 1000);
+      } catch (err) {
+        console.error('Startup recovery:', err);
+        initApp();
+      }
+    });
+  </script>
+</body>
+</html>
