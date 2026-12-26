@@ -5,9 +5,11 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -46,11 +48,29 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var isFullscreen = false
+    private var isReceiverRegistered = false
 
     companion object {
         private const val APP_URL = "https://appassets.androidplatform.net/assets/index.html"
         private const val NOTIF_CHANNEL_ID = "flocus_timer"
+        private const val NOTIF_ONGOING_CHANNEL_ID = "flocus_ongoing_timer"
         private const val NOTIF_ID = 1001
+        private const val NOTIF_ONGOING_ID = 1002
+        private const val ACTION_TIMER_TOGGLE = "com.flocus.plus.ACTION_TIMER_TOGGLE"
+        private const val ACTION_TIMER_RESET = "com.flocus.plus.ACTION_TIMER_RESET"
+    }
+
+    private val timerActionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                ACTION_TIMER_TOGGLE -> {
+                    webView.post { webView.evaluateJavascript("window.toggleTimer && window.toggleTimer()", null) }
+                }
+                ACTION_TIMER_RESET -> {
+                    webView.post { webView.evaluateJavascript("window.resetCurrentInterval && window.resetCurrentInterval()", null) }
+                }
+            }
+        }
     }
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -71,7 +91,14 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        createNotificationChannel()
+        createNotificationChannels()
+
+        val filter = IntentFilter().apply {
+            addAction(ACTION_TIMER_TOGGLE)
+            addAction(ACTION_TIMER_RESET)
+        }
+        ContextCompat.registerReceiver(this, timerActionReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        isReceiverRegistered = true
 
         webView = WebView(this).apply {
             setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.flocus_bg))
@@ -89,7 +116,7 @@ class MainActivity : AppCompatActivity() {
                 displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
-                userAgentString = "$userAgentString FlocusPlusAndroid/1.0"
+                userAgentString = "$userAgentString FlocusPlusAndroid/1.1"
             }
 
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
@@ -111,7 +138,6 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest
                 ): Boolean {
                     val uri = request.url
-                    // Keep app assets inside WebView; route external clicks to system browser/apps
                     if (uri.host == "appassets.androidplatform.net") {
                         return false
                     }
@@ -147,7 +173,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Apply system bar insets cleanly around WebView so top/bottom docks never overlap notches or gesture bars
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -191,13 +216,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        NotificationManagerCompat.from(this).cancel(NOTIF_ONGOING_ID)
+        if (isReceiverRegistered) {
+            try { unregisterReceiver(timerActionReceiver) } catch (_: Exception) {}
+            isReceiverRegistered = false
+        }
         webView.removeJavascriptInterface("AndroidBridge")
         webView.destroy()
         super.onDestroy()
     }
 
-    private fun createNotificationChannel() {
-        val channel = NotificationChannel(
+    private fun createNotificationChannels() {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val alertChannel = NotificationChannel(
             NOTIF_CHANNEL_ID,
             getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_HIGH
@@ -205,8 +237,19 @@ class MainActivity : AppCompatActivity() {
             description = getString(R.string.notif_channel_desc)
             enableVibration(true)
         }
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
+        manager.createNotificationChannel(alertChannel)
+
+        val ongoingChannel = NotificationChannel(
+            NOTIF_ONGOING_CHANNEL_ID,
+            getString(R.string.notif_ongoing_channel_name),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = getString(R.string.notif_ongoing_channel_desc)
+            setShowBadge(false)
+            enableVibration(false)
+            setSound(null, null)
+        }
+        manager.createNotificationChannel(ongoingChannel)
     }
 
     private fun openExternal(url: String) {
@@ -217,6 +260,12 @@ class MainActivity : AppCompatActivity() {
             }
         } catch (_: Exception) {
         }
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
     }
 
     private fun applyFullscreen(enabled: Boolean) {
@@ -316,25 +365,16 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun requestNotificationPermission() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    runOnUiThread {
-                        notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission()) {
+                runOnUiThread {
+                    notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
         }
 
         @JavascriptInterface
         fun showNotification(title: String, body: String) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                return
-            }
+            if (!hasNotificationPermission()) return
             val tapIntent = Intent(this@MainActivity, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
@@ -353,6 +393,73 @@ class MainActivity : AppCompatActivity() {
                 .setContentIntent(pendingIntent)
                 .build()
             NotificationManagerCompat.from(this@MainActivity).notify(NOTIF_ID, notification)
+        }
+
+        @JavascriptInterface
+        fun updateOngoingTimerNotification(phase: String, timeText: String, running: Boolean, subject: String) {
+            if (!hasNotificationPermission()) return
+            val tapIntent = Intent(this@MainActivity, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val tapPending = PendingIntent.getActivity(
+                this@MainActivity,
+                1,
+                tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val toggleIntent = Intent(ACTION_TIMER_TOGGLE).setPackage(packageName)
+            val togglePending = PendingIntent.getBroadcast(
+                this@MainActivity,
+                2,
+                toggleIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val resetIntent = Intent(ACTION_TIMER_RESET).setPackage(packageName)
+            val resetPending = PendingIntent.getBroadcast(
+                this@MainActivity,
+                3,
+                resetIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val stateLabel = if (running) "In flow" else "Paused"
+            val title = "${phase.take(24)} • ${timeText.take(12)}"
+            val subtitle = "${subject.take(32)} — $stateLabel"
+
+            val notification = NotificationCompat.Builder(this@MainActivity, NOTIF_ONGOING_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(subtitle)
+                .setOngoing(running)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setContentIntent(tapPending)
+                .addAction(0, if (running) "Pause" else "Resume", togglePending)
+                .addAction(0, "Reset", resetPending)
+                .build()
+            NotificationManagerCompat.from(this@MainActivity).notify(NOTIF_ONGOING_ID, notification)
+        }
+
+        @JavascriptInterface
+        fun clearOngoingTimerNotification() {
+            NotificationManagerCompat.from(this@MainActivity).cancel(NOTIF_ONGOING_ID)
+        }
+
+        @JavascriptInterface
+        fun shareText(text: String, title: String) {
+            runOnUiThread {
+                try {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text.take(4000))
+                        putExtra(Intent.EXTRA_SUBJECT, title.take(120))
+                    }
+                    startActivity(Intent.createChooser(sendIntent, title.take(60)))
+                } catch (_: Exception) {
+                }
+            }
         }
 
         @JavascriptInterface
