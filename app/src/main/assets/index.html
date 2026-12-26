@@ -491,8 +491,13 @@
       </div>
 
       <div id="homeQuoteCard" class="glass max-w-xl w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left">
-        <p id="homeQuoteText" class="text-xs sm:text-sm text-white/90 italic leading-relaxed">“Discipline is choosing between what you want now and what you want most.”</p>
+        <div class="min-w-0 flex-1">
+          <p id="homeQuoteText" class="text-xs sm:text-sm text-white/90 italic leading-relaxed">“Discipline is choosing between what you want now and what you want most.”</p>
+          <p id="homeQuoteAuthor" class="text-[10px] text-white/55 font-semibold mt-0.5">— Abraham Lincoln</p>
+        </div>
         <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openPanel('quotesPanel')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Custom Quotes Library">📚</button>
+          <button type="button" onclick="shareActiveQuote()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Share Quote">📤</button>
           <button type="button" onclick="copyActiveQuote()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Copy Quote">📋</button>
           <button type="button" onclick="cycleQuote()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs" title="Next Quote">↻</button>
         </div>
@@ -683,7 +688,48 @@
       <button type="button" onclick="applySoundPreset('gamma_lock')" class="px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-300/25 text-[11px] font-bold shrink-0">🧠 40Hz Deep Focus</button>
     </div>
 
-    <div id="soundscapesList" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 py-3 pr-1"></div>
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-3 py-3 pr-1">
+      <!-- Master Volume -->
+      <div class="p-3 rounded-2xl bg-violet-500/15 border border-violet-300/25 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold">🔊 Master Volume</span>
+          <span id="masterVolLabel" class="font-mono text-violet-200 font-bold">100%</span>
+        </div>
+        <input id="masterVolSlider" type="range" min="0" max="100" value="100" oninput="setMasterVolume(this.value)" class="w-full" />
+      </div>
+
+      <!-- Saved Custom Mixes -->
+      <div id="customSoundPresetsWrap" class="hidden space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-white/60">Your Saved Mixes</p>
+        <div id="customSoundPresetsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="soundscapesList" class="space-y-2.5"></div>
+
+      <!-- Save Mix Form -->
+      <form onsubmit="saveCustomSoundPreset(event)" class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <p class="text-[11px] font-bold text-violet-300">💾 Save Current Mix as Preset</p>
+        <div class="flex gap-1.5">
+          <input id="newSoundPresetName" type="text" maxlength="26" placeholder="Mix name (e.g. Night Rain)" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-xs font-bold">Save</button>
+        </div>
+      </form>
+
+      <!-- Sleep Timer -->
+      <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold">🌙 Sleep Timer (Auto Fade-Out)</span>
+          <span id="sleepTimerStatus" class="font-mono text-[11px] text-amber-200">Off</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-sleep="0" onclick="setSleepTimer(0)" class="sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition">Off</button>
+          <button type="button" data-sleep="15" onclick="setSleepTimer(15)" class="sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white/80 transition">15m</button>
+          <button type="button" data-sleep="30" onclick="setSleepTimer(30)" class="sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white/80 transition">30m</button>
+          <button type="button" data-sleep="45" onclick="setSleepTimer(45)" class="sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white/80 transition">45m</button>
+          <button type="button" data-sleep="60" onclick="setSleepTimer(60)" class="sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white/80 transition">60m</button>
+        </div>
+      </div>
+    </div>
   </aside>
 
   <!-- 3. MUSIC & STREAMING PLAYER PANEL -->
@@ -759,8 +805,25 @@
       <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
     </div>
 
-    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3 pr-1">
-      <div onclick="flipActiveFlashcard()" id="flashcardStage" class="min-h-[210px] p-5 rounded-3xl bg-gradient-to-br from-violet-600/25 via-indigo-900/50 to-slate-950 border border-white/20 flex flex-col justify-between cursor-pointer hover:border-violet-300/50 transition shadow-xl">
+    <div class="flex-1 overflow-y-auto custom-scroll space-y-3.5 py-3 pr-1">
+      <div class="space-y-2">
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="fcMasteryBar" class="h-full rounded-full bg-gradient-to-r from-violet-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1">
+            <button type="button" data-fcfilter="all" onclick="setFlashcardFilter('all')" class="fc-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition">All (3)</button>
+            <button type="button" data-fcfilter="review" onclick="setFlashcardFilter('review')" class="fc-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-white/80 hover:bg-white/20 transition">Review (3)</button>
+            <button type="button" data-fcfilter="mastered" onclick="setFlashcardFilter('mastered')" class="fc-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-white/80 hover:bg-white/20 transition">Mastered (0)</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="shuffleFlashcards()" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold" title="Shuffle deck">🔀</button>
+            <button type="button" onclick="resetFlashcardMastery()" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold" title="Reset mastery">↻</button>
+          </div>
+        </div>
+      </div>
+
+      <div onclick="flipActiveFlashcard()" id="flashcardStage" class="min-h-[200px] p-5 rounded-3xl bg-gradient-to-br from-violet-600/25 via-indigo-900/50 to-slate-950 border border-white/20 flex flex-col justify-between cursor-pointer hover:border-violet-300/50 transition shadow-xl">
         <div class="flex items-center justify-between text-[10px] uppercase tracking-widest font-bold">
           <span id="fcSideBadge" class="px-2.5 py-1 rounded-full bg-violet-500/30 text-violet-200">QUESTION</span>
           <span id="fcSubjectBadge" class="text-white/65">📚 Study</span>
@@ -772,7 +835,7 @@
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-white/60">
-          <span id="fcMasteredTag">Status: Learning</span>
+          <span id="fcMasteredTag">Status: Needs Review</span>
           <button type="button" onclick="event.stopPropagation(); deleteCurrentFlashcard();" class="text-rose-300/80 hover:text-rose-300">Delete</button>
         </div>
       </div>
@@ -784,7 +847,10 @@
       </div>
 
       <form onsubmit="addNewFlashcard(event)" class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
-        <p class="text-xs font-bold uppercase tracking-wider text-violet-300">+ Create New Study Card</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-violet-300">+ Create New Study Card</p>
+          <select id="fcNewSubject" class="px-2 py-1 rounded-lg bg-slate-900 border border-white/15 text-[11px] focus:outline-none"></select>
+        </div>
         <input id="fcNewQuestion" type="text" required placeholder="Question / Prompt..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
         <input id="fcNewAnswer" type="text" required placeholder="Answer / Formula..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
         <button type="submit" class="w-full py-2 rounded-xl bg-white text-slate-950 font-bold text-xs hover:bg-white/90">Save Card to Deck</button>
@@ -876,6 +942,27 @@
           <p class="text-[10px] text-white/60 uppercase">Focus Score</p>
           <p id="statFocusScore" class="font-mono font-extrabold text-lg text-emerald-300">0/100</p>
         </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-white/60 uppercase">Best Streak</p>
+          <p id="statBestStreak" class="font-mono font-extrabold text-base text-amber-200">🏅 0d</p>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-white/60 uppercase">Lifetime Focus</p>
+          <p id="statLifetimeHrs" class="font-mono font-extrabold text-base text-cyan-300">0m</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="shareDailySummary()" class="w-full py-2.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 border border-violet-300/30 text-xs font-bold">📤 Share Today’s Summary</button>
+
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Last 7 Days (Minutes)</span>
+          <span id="weeklyBarTotal" class="text-[10px] font-mono text-white/65">0m total</span>
+        </div>
+        <div id="weeklyBarChart" class="flex items-end justify-between gap-1.5 h-28 pt-2"></div>
       </div>
 
       <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
@@ -1070,6 +1157,10 @@
           <input id="setAutoSoundFocus" type="checkbox" class="w-4 h-4 accent-violet-500" />
         </label>
         <label class="flex items-center justify-between cursor-pointer">
+          <span>Auto-Start Next Phase</span>
+          <input id="setAutoStartPhase" type="checkbox" class="w-4 h-4 accent-violet-500" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
           <span>Show Task Inside Floating PiP</span>
           <input id="setTaskInPip" type="checkbox" checked class="w-4 h-4 accent-violet-500" />
         </label>
@@ -1081,6 +1172,16 @@
           <span>Keep Screen Awake in Flow</span>
           <input id="setKeepAwake" type="checkbox" checked class="w-4 h-4 accent-violet-500" />
         </label>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-violet-300">🏷️ Custom Focus Subjects</p>
+        <div id="customSubjectsManager" class="flex flex-wrap gap-1.5"></div>
+        <form onsubmit="addCustomSubject(event)" class="flex gap-1.5">
+          <input id="newSubjectEmoji" type="text" value="📖" maxlength="2" class="w-10 text-center py-2 rounded-xl bg-white/10 border border-white/15 text-xs" aria-label="Subject emoji" />
+          <input id="newSubjectName" type="text" maxlength="24" placeholder="Add subject (e.g. Maths)" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-xs font-bold">+</button>
+        </form>
       </div>
 
       <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
@@ -1102,6 +1203,27 @@
     <div class="pt-3 mt-3 border-t border-white/10 flex justify-end">
       <button type="button" onclick="saveSettingsFromUI(); closeAllPanels(); showToast('Settings saved ✓');" class="px-6 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs">Done</button>
     </div>
+  </aside>
+
+  <!-- 12. CUSTOM QUOTES LIBRARY PANEL -->
+  <aside id="quotesPanel" class="drawer-panel hidden fixed inset-y-3 right-3 left-3 sm:left-auto sm:w-[420px] z-40 glass-panel rounded-3xl p-5 flex flex-col animate-pop">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h2 class="font-display font-extrabold text-lg">📚 Quotes Library</h2>
+        <p class="text-[11px] text-white/60">Add, pin &amp; share your personal reminders</p>
+      </div>
+      <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <form onsubmit="addCustomQuote(event)" class="py-3 space-y-2 border-b border-white/10">
+      <input id="newQuoteText" type="text" required maxlength="220" placeholder="Write your quote or affirmation..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none focus:border-violet-400" />
+      <div class="flex gap-2">
+        <input id="newQuoteAuthor" type="text" maxlength="60" placeholder="Author (optional)" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs focus:outline-none" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-white text-slate-950 font-bold text-xs hover:bg-white/90">+ Add</button>
+      </div>
+    </form>
+
+    <div id="quotesLibraryList" class="flex-1 overflow-y-auto custom-scroll space-y-2 py-3 pr-1"></div>
   </aside>
 
   <!-- RESET CONFIRMATION MODAL -->
@@ -1177,6 +1299,36 @@
           window.AndroidBridge.openExternalUrl(parsed.href);
         } else {
           window.open(parsed.href, '_blank', 'noopener,noreferrer');
+        }
+      } catch (e) {}
+    }
+
+    function nativeShareText(text, title = 'Flocus Plus') {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.shareText === 'function') {
+          window.AndroidBridge.shareText(String(text), String(title));
+          return;
+        }
+        if (navigator.share) {
+          navigator.share({ title, text }).catch(() => copyTextSafe(text));
+          return;
+        }
+      } catch (e) {}
+      copyTextSafe(text);
+    }
+
+    function nativeUpdateOngoingTimer(phase, timeText, running, subject) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.updateOngoingTimerNotification === 'function') {
+          window.AndroidBridge.updateOngoingTimerNotification(String(phase), String(timeText), Boolean(running), String(subject));
+        }
+      } catch (e) {}
+    }
+
+    function nativeClearOngoingTimer() {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.clearOngoingTimerNotification === 'function') {
+          window.AndroidBridge.clearOngoingTimerNotification();
         }
       } catch (e) {}
     }
@@ -1325,12 +1477,26 @@
       flipClock: false,
       use24Hour: false,
       autoSoundFocus: false,
+      autoStartPhase: false,
+      masterVolume: 100,
       taskInPip: true,
       browserNotifs: true,
       keepAwake: true,
       activeSubject: 'Study',
+      customSubjects: [
+        { name: 'Study', emoji: '📚' },
+        { name: 'Coding', emoji: '💻' },
+        { name: 'Exam Prep', emoji: '🎯' },
+        { name: 'Deep Work', emoji: '🧠' },
+        { name: 'Writing', emoji: '✍️' }
+      ],
       subjectMinutes: { Study: 0, Coding: 0, 'Exam Prep': 0, 'Deep Work': 0, Writing: 0 },
       savedSoundMix: {},
+      customSoundPresets: [],
+      customQuotes: [],
+      activeQuoteIdx: 0,
+      bestStreak: 0,
+      goalCelebratedDate: '',
       tasks: [
         { id: 't1', title: 'Complete Deep Work Sprint', emoji: '🎯', mins: 25, color: '#8b5cf6', completed: false }
       ],
@@ -1339,7 +1505,7 @@
         { id: 'h2', title: 'Zero-Distraction 25m Sprint', doneDate: '' }
       ],
       flashcards: [
-        { id: 'fc1', subject: 'Physics', q: 'State Ohm’s Law formula and SI unit of resistance.', a: 'V = I × R  (Resistance R is measured in Ohms, Ω)', mastered: false },
+        { id: 'fc1', subject: 'Exam Prep', q: 'State Ohm’s Law formula and SI unit of resistance.', a: 'V = I × R  (Resistance R is measured in Ohms, Ω)', mastered: false },
         { id: 'fc2', subject: 'Study', q: 'What is the 52/17 productivity rule?', a: '52 minutes of intense single-task focus followed by 17 minutes of complete rest.', mastered: false },
         { id: 'fc3', subject: 'Deep Work', q: 'Why does Active Recall beat passive re-reading?', a: 'Retrieving answers from memory strengthens neural pathways far faster than passive review.', mastered: false }
       ],
@@ -1853,11 +2019,37 @@
     ];
 
     let audioCtx = null;
+    let masterGainNode = null;
     const activeAudioNodes = {};
+    let sleepTimerId = null;
+    let sleepEndAtMs = 0;
 
     function ensureAudioCtx() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.value = (state.masterVolume ?? 100) / 100;
+        masterGainNode.connect(audioCtx.destination);
+      }
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function updateMasterVolumeUI() {
+      const vol = Math.max(0, Math.min(100, Number(state.masterVolume ?? 100)));
+      const s = document.getElementById('masterVolSlider');
+      const l = document.getElementById('masterVolLabel');
+      if (s) s.value = vol;
+      if (l) l.textContent = `${vol}%`;
+    }
+
+    function setMasterVolume(val) {
+      const vol = Math.max(0, Math.min(100, Number(val) || 0));
+      state.masterVolume = vol;
+      updateMasterVolumeUI();
+      if (masterGainNode && audioCtx) {
+        masterGainNode.gain.setTargetAtTime(vol / 100, audioCtx.currentTime, 0.05);
+      }
+      saveState();
     }
 
     function setSoundTrackVolume(trackId, vol) {
@@ -1878,7 +2070,7 @@
         const track = SOUNDSCAPE_TRACKS.find(t => t.id === trackId);
         const gain = audioCtx.createGain();
         gain.gain.value = (vol / 100) * 0.28;
-        gain.connect(audioCtx.destination);
+        gain.connect(masterGainNode);
         const stops = [];
 
         if (track.type === 'gamma') {
@@ -1946,6 +2138,9 @@
         delete activeAudioNodes[k];
       });
       state.savedSoundMix = {};
+      if (masterGainNode && audioCtx) {
+        masterGainNode.gain.setTargetAtTime((state.masterVolume ?? 100) / 100, audioCtx.currentTime, 0.05);
+      }
       renderSoundscapeList();
       saveState();
     }
@@ -1961,6 +2156,111 @@
       Object.entries(mix).forEach(([id, v]) => setSoundTrackVolume(id, v));
       renderSoundscapeList();
       showToast('Soundscape preset active 🎧');
+    }
+
+    function saveCustomSoundPreset(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('newSoundPresetName');
+      const name = nameEl.value.trim().slice(0, 26);
+      if (!name) return;
+      const mix = {};
+      let hasAny = false;
+      SOUNDSCAPE_TRACKS.forEach(t => {
+        const v = Number(state.savedSoundMix[t.id] || 0);
+        if (v > 0) { mix[t.id] = v; hasAny = true; }
+      });
+      if (!hasAny) {
+        showToast('Turn on at least one sound track first');
+        return;
+      }
+      state.customSoundPresets = state.customSoundPresets || [];
+      state.customSoundPresets.push({ id: 'sp_' + Date.now(), name, mix });
+      nameEl.value = '';
+      renderCustomSoundPresets();
+      saveState();
+      showToast(`Saved mix "${name}" ✓`);
+    }
+
+    function applyCustomSoundPreset(id) {
+      const p = (state.customSoundPresets || []).find(x => x.id === id);
+      if (!p) return;
+      stopAllSounds();
+      Object.entries(p.mix || {}).forEach(([tid, v]) => setSoundTrackVolume(tid, v));
+      renderSoundscapeList();
+      showToast(`Applied "${p.name}" 🎧`);
+    }
+
+    function deleteCustomSoundPreset(id) {
+      state.customSoundPresets = (state.customSoundPresets || []).filter(x => x.id !== id);
+      renderCustomSoundPresets();
+      saveState();
+    }
+
+    function renderCustomSoundPresets() {
+      const wrap = document.getElementById('customSoundPresetsWrap');
+      const box = document.getElementById('customSoundPresetsList');
+      if (!wrap || !box) return;
+      const list = state.customSoundPresets || [];
+      wrap.classList.toggle('hidden', list.length === 0);
+      box.innerHTML = list.map(p => `
+        <span class="inline-flex items-center rounded-full bg-violet-500/20 border border-violet-300/30 overflow-hidden">
+          <button type="button" onclick="applyCustomSoundPreset('${escapeHtml(p.id)}')" class="px-2.5 py-1 text-[11px] font-bold hover:bg-white/10">${escapeHtml(p.name)}</button>
+          <button type="button" onclick="deleteCustomSoundPreset('${escapeHtml(p.id)}')" class="pr-2 pl-1 py-1 text-white/60 hover:text-rose-300 text-xs leading-none" aria-label="Delete ${escapeHtml(p.name)}">×</button>
+        </span>
+      `).join('');
+    }
+
+    function updateSleepTimerUI() {
+      const badge = document.getElementById('sleepTimerStatus');
+      if (!badge) return;
+      if (!sleepTimerId || sleepEndAtMs <= Date.now()) {
+        badge.textContent = 'Off';
+        document.querySelectorAll('.sleep-btn').forEach(b => {
+          const active = b.dataset.sleep === '0';
+          b.className = `sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-white text-slate-950' : 'bg-white/10 hover:bg-white/20 text-white/80'}`;
+        });
+        return;
+      }
+      const remSec = Math.max(0, Math.ceil((sleepEndAtMs - Date.now()) / 1000));
+      badge.textContent = `Stops in ${formatSeconds(remSec)}`;
+    }
+
+    function setSleepTimer(mins) {
+      clearInterval(sleepTimerId);
+      sleepTimerId = null;
+      sleepEndAtMs = 0;
+      if (masterGainNode && audioCtx) {
+        masterGainNode.gain.setTargetAtTime((state.masterVolume ?? 100) / 100, audioCtx.currentTime, 0.1);
+      }
+      document.querySelectorAll('.sleep-btn').forEach(b => {
+        const active = Number(b.dataset.sleep) === mins;
+        b.className = `sleep-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-white/80'}`;
+      });
+      if (mins <= 0) {
+        updateSleepTimerUI();
+        showToast('Sleep timer cancelled');
+        return;
+      }
+      sleepEndAtMs = Date.now() + mins * 60 * 1000;
+      sleepTimerId = setInterval(() => {
+        const remMs = sleepEndAtMs - Date.now();
+        if (remMs <= 5000 && remMs > 0 && masterGainNode && audioCtx) {
+          const frac = Math.max(0, remMs / 5000);
+          masterGainNode.gain.setTargetAtTime(((state.masterVolume ?? 100) / 100) * frac, audioCtx.currentTime, 0.15);
+        }
+        if (remMs <= 0) {
+          clearInterval(sleepTimerId);
+          sleepTimerId = null;
+          sleepEndAtMs = 0;
+          stopAllSounds();
+          updateSleepTimerUI();
+          showToast('Sleep timer ended — soundscapes faded out 🌙');
+          return;
+        }
+        updateSleepTimerUI();
+      }, 1000);
+      updateSleepTimerUI();
+      showToast(`Sleep timer set for ${mins}m 🌙`);
     }
 
     function renderSoundscapeList() {
@@ -2089,6 +2389,13 @@
       else startTimer();
     }
 
+    function getPhaseDisplayLabel() {
+      if (timer.method === 'stopwatch') return 'Stopwatch';
+      if (timer.phase === 'shortBreak') return 'Short Break';
+      if (timer.phase === 'longBreak') return 'Long Break';
+      return 'Focus Sprint';
+    }
+
     function syncTimerNow() {
       if (!timer.running) return;
       const now = Date.now();
@@ -2105,11 +2412,17 @@
         timer.remainingSeconds = rem;
       }
       updateTimerDisplayUI();
+      const secs = timer.method === 'stopwatch' ? timer.elapsedSeconds : timer.remainingSeconds;
+      if (secs !== timer.lastNotifSec) {
+        timer.lastNotifSec = secs;
+        nativeUpdateOngoingTimer(getPhaseDisplayLabel(), formatSeconds(secs), true, state.activeSubject || 'Study');
+      }
     }
 
     function startTimer() {
       if (timer.running) return;
       timer.running = true;
+      timer.lastNotifSec = -1;
       const now = Date.now();
       if (timer.method === 'stopwatch') {
         timer.startAtMs = now - timer.elapsedSeconds * 1000;
@@ -2135,10 +2448,13 @@
       clearInterval(timer.intervalId);
       timer.intervalId = setInterval(syncTimerNow, 250);
       updateTimerDisplayUI();
+      const secs = timer.method === 'stopwatch' ? timer.elapsedSeconds : timer.remainingSeconds;
+      nativeUpdateOngoingTimer(getPhaseDisplayLabel(), formatSeconds(secs), true, state.activeSubject || 'Study');
     }
 
-    function pauseTimer() {
-      if (timer.running) syncTimerNow();
+    function pauseTimer(clearNotif = false) {
+      const wasRunning = timer.running;
+      if (wasRunning) syncTimerNow();
       timer.running = false;
       clearInterval(timer.intervalId);
       timer.intervalId = null;
@@ -2149,10 +2465,16 @@
       document.getElementById('focusTimerStage').classList.remove('is-running');
       document.getElementById('watchFaceStatusPill').textContent = '⚡ READY';
       updateTimerDisplayUI();
+      if (clearNotif) {
+        nativeClearOngoingTimer();
+      } else if (wasRunning) {
+        const secs = timer.method === 'stopwatch' ? timer.elapsedSeconds : timer.remainingSeconds;
+        nativeUpdateOngoingTimer(getPhaseDisplayLabel(), formatSeconds(secs), false, state.activeSubject || 'Study');
+      }
     }
 
     function resetCurrentInterval() {
-      pauseTimer();
+      pauseTimer(true);
       if (timer.method === 'stopwatch') timer.elapsedSeconds = 0;
       else timer.remainingSeconds = timer.totalSeconds;
       updateTimerDisplayUI();
@@ -2170,7 +2492,7 @@
     }
 
     function handleTimerComplete() {
-      pauseTimer();
+      pauseTimer(true);
       playCompletionChime();
       nativeVibrate(120);
       const minsCompleted = Math.max(1, Math.round(timer.totalSeconds / 60));
@@ -2195,12 +2517,17 @@
         showToast('Break finished — ready to focus! ⚡');
         switchTimerPhase('focus');
       }
+      if (state.autoStartPhase && timer.method !== 'stopwatch') {
+        setTimeout(() => { if (!timer.running) startTimer(); }, 600);
+      }
     }
 
     function recordFocusMinutes(mins) {
       const todayKey = getLocalDateKey();
       if (!state.statsByDate[todayKey]) state.statsByDate[todayKey] = { focusMins: 0, breakMins: 0, tasksDone: 0, sessions: 0 };
-      state.statsByDate[todayKey].focusMins += mins;
+      const prevMins = state.statsByDate[todayKey].focusMins || 0;
+      const newMins = prevMins + mins;
+      state.statsByDate[todayKey].focusMins = newMins;
       state.statsByDate[todayKey].sessions += 1;
       const subj = state.activeSubject || 'Study';
       state.subjectMinutes[subj] = (state.subjectMinutes[subj] || 0) + mins;
@@ -2210,6 +2537,15 @@
       state.recentSessions.unshift({ subject: subj, mins, time: timeLabel, date: todayKey });
       state.recentSessions = state.recentSessions.slice(0, 15);
 
+      const goal = state.dailyGoalMins || 60;
+      if (prevMins < goal && newMins >= goal && state.goalCelebratedDate !== todayKey) {
+        state.goalCelebratedDate = todayKey;
+        launchConfetti();
+        setTimeout(() => launchConfetti(), 380);
+        showToast(`🏆 Daily Goal Hit! ${newMins}/${goal}m completed!`);
+        sendBrowserNotification('Daily Focus Goal Achieved! 🏆', `You crushed ${newMins} minutes today!`);
+      }
+
       saveState();
       updateDailyGoalUI();
       updateStreakBadges();
@@ -2217,7 +2553,7 @@
     }
 
     function endActiveSession() {
-      pauseTimer();
+      pauseTimer(true);
       showToast(`Session wrapped: ${timer.sessionFocusMins}m across ${timer.sessionTimersDone} sprint(s) ✨`);
       timer.sessionFocusMins = 0;
       timer.sessionTimersDone = 0;
@@ -2251,14 +2587,74 @@
       document.getElementById('tallyIconsRow').innerHTML = html;
     }
 
+    function selectActiveSubjectByIndex(idx) {
+      const list = state.customSubjects || [];
+      if (!list[idx]) return;
+      state.activeSubject = list[idx].name;
+      renderSubjectTags();
+      renderFlashcardSubjectSelect();
+      saveState();
+    }
+
     function renderSubjectTags() {
-      const subjects = [
-        ['Study', '📚'], ['Coding', '💻'], ['Exam Prep', '🎯'], ['Deep Work', '🧠'], ['Writing', '✍️']
-      ];
-      document.getElementById('subjectTagsRow').innerHTML = subjects.map(([name, icon]) => {
-        const active = state.activeSubject === name;
-        return `<button type="button" onclick="state.activeSubject='${name}'; renderSubjectTags(); saveState();" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition ${active ? 'bg-violet-500 text-white' : 'glass-pill text-white/75'}">${icon} ${name}</button>`;
+      const list = state.customSubjects || defaultState.customSubjects;
+      if (!list.some(s => s.name === state.activeSubject) && list.length) {
+        state.activeSubject = list[0].name;
+      }
+      document.getElementById('subjectTagsRow').innerHTML = list.map((s, idx) => {
+        const active = state.activeSubject === s.name;
+        return `<button type="button" onclick="selectActiveSubjectByIndex(${idx})" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition ${active ? 'bg-violet-500 text-white' : 'glass-pill text-white/75'}">${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</button>`;
       }).join('');
+    }
+
+    function addCustomSubject(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('newSubjectName');
+      const emojiEl = document.getElementById('newSubjectEmoji');
+      const name = nameEl.value.trim().slice(0, 24);
+      if (!name) return;
+      const emoji = emojiEl.value.trim().slice(0, 2) || '📌';
+      state.customSubjects = state.customSubjects || [];
+      if (state.customSubjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Subject already exists');
+        return;
+      }
+      state.customSubjects.push({ name, emoji });
+      if (state.subjectMinutes[name] === undefined) state.subjectMinutes[name] = 0;
+      state.activeSubject = name;
+      nameEl.value = '';
+      renderSubjectTags();
+      renderCustomSubjectsManager();
+      renderFlashcardSubjectSelect();
+      renderStatsPanel();
+      saveState();
+      showToast(`Added "${name}" ✓`);
+    }
+
+    function deleteCustomSubject(idx) {
+      const list = state.customSubjects || [];
+      if (list.length <= 1) {
+        showToast('Keep at least 1 subject');
+        return;
+      }
+      const removed = list.splice(idx, 1)[0];
+      if (state.activeSubject === removed?.name) state.activeSubject = list[0].name;
+      renderSubjectTags();
+      renderCustomSubjectsManager();
+      renderFlashcardSubjectSelect();
+      saveState();
+    }
+
+    function renderCustomSubjectsManager() {
+      const box = document.getElementById('customSubjectsManager');
+      if (!box) return;
+      const list = state.customSubjects || [];
+      box.innerHTML = list.map((s, idx) => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold">
+          <span>${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</span>
+          ${list.length > 1 ? `<button type="button" onclick="deleteCustomSubject(${idx})" class="text-white/50 hover:text-rose-300 ml-0.5 leading-none" aria-label="Remove ${escapeHtml(s.name)}">×</button>` : ''}
+        </span>
+      `).join('');
     }
 
     function quickLaunchFlow(method, mins) {
@@ -2396,31 +2792,104 @@
     // Active Recall Flashcards
     let fcIndex = 0;
     let fcFlipped = false;
+    let fcFilter = 'all';
+
+    function getFilteredFlashcards() {
+      const deck = state.flashcards || [];
+      if (fcFilter === 'review') return deck.filter(c => !c.mastered);
+      if (fcFilter === 'mastered') return deck.filter(c => c.mastered);
+      return deck;
+    }
+
+    function setFlashcardFilter(filter, targetIdx = 0) {
+      fcFilter = filter;
+      fcIndex = targetIdx;
+      fcFlipped = false;
+      document.querySelectorAll('.fc-filter-btn').forEach(btn => {
+        const active = btn.dataset.fcfilter === filter;
+        btn.className = `fc-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-white text-slate-950' : 'bg-white/10 text-white/80 hover:bg-white/20'}`;
+      });
+      renderFlashcards();
+    }
+
+    function shuffleFlashcards() {
+      const deck = state.flashcards || [];
+      if (deck.length < 2) return;
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcards();
+      saveState();
+      showToast('Deck shuffled 🔀');
+    }
+
+    function resetFlashcardMastery() {
+      const deck = state.flashcards || [];
+      if (!deck.length) return;
+      deck.forEach(c => { c.mastered = false; });
+      fcFilter = 'all';
+      fcIndex = 0;
+      fcFlipped = false;
+      setFlashcardFilter('all');
+      renderStatsPanel();
+      saveState();
+      showToast('Flashcard mastery reset ↻');
+    }
+
+    function renderFlashcardSubjectSelect() {
+      const sel = document.getElementById('fcNewSubject');
+      if (!sel) return;
+      const list = state.customSubjects || defaultState.customSubjects;
+      const prev = sel.value;
+      sel.innerHTML = list.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</option>`).join('');
+      if (prev && list.some(s => s.name === prev)) sel.value = prev;
+      else if (state.activeSubject && list.some(s => s.name === state.activeSubject)) sel.value = state.activeSubject;
+    }
 
     function renderFlashcards() {
-      const deck = state.flashcards || [];
-      const masteredCount = deck.filter(c => c.mastered).length;
-      document.getElementById('homeCardsMasteredBadge').textContent = `${masteredCount}/${deck.length} mastered`;
+      const allDeck = state.flashcards || [];
+      const masteredCount = allDeck.filter(c => c.mastered).length;
+      const reviewCount = allDeck.length - masteredCount;
+      const pct = allDeck.length ? Math.round((masteredCount / allDeck.length) * 100) : 0;
 
+      document.getElementById('homeCardsMasteredBadge').textContent = `${masteredCount}/${allDeck.length} mastered`;
+      const bar = document.getElementById('fcMasteryBar');
+      if (bar) bar.style.width = `${pct}%`;
+      const reviewBtn = document.querySelector('[data-fcfilter="review"]');
+      if (reviewBtn) reviewBtn.textContent = `Review (${reviewCount})`;
+      const masteredBtn = document.querySelector('[data-fcfilter="mastered"]');
+      if (masteredBtn) masteredBtn.textContent = `Mastered (${masteredCount})`;
+      const allBtn = document.querySelector('[data-fcfilter="all"]');
+      if (allBtn) allBtn.textContent = `All (${allDeck.length})`;
+
+      const deck = getFilteredFlashcards();
       if (!deck.length) {
-        document.getElementById('flashcardProgressText').textContent = '0 cards in deck';
-        document.getElementById('fcCardBodyText').textContent = 'Add your first study flashcard below!';
-        document.getElementById('homeNextCardPreview').textContent = 'Create a flashcard deck';
+        document.getElementById('flashcardProgressText').textContent = fcFilter === 'all' ? '0 cards in deck' : `No cards in "${fcFilter}"`;
+        document.getElementById('fcSideBadge').textContent = 'EMPTY';
+        document.getElementById('fcCardBodyText').textContent = fcFilter === 'all'
+          ? 'Add your first study flashcard below!'
+          : 'Switch filter back to All or add a new card.';
+        document.getElementById('fcMasteredTag').textContent = '';
+        document.getElementById('homeNextCardPreview').textContent = allDeck[0]?.q || 'Create a flashcard deck';
         return;
       }
 
       fcIndex = ((fcIndex % deck.length) + deck.length) % deck.length;
       const card = deck[fcIndex];
-      document.getElementById('flashcardProgressText').textContent = `Card ${fcIndex + 1} of ${deck.length} • ${masteredCount} mastered`;
+      document.getElementById('flashcardProgressText').textContent = `Card ${fcIndex + 1} of ${deck.length} • ${pct}% mastered`;
       document.getElementById('fcSideBadge').textContent = fcFlipped ? 'ANSWER' : 'QUESTION';
       document.getElementById('fcSideBadge').className = `px-2.5 py-1 rounded-full ${fcFlipped ? 'bg-emerald-500/30 text-emerald-200' : 'bg-violet-500/30 text-violet-200'}`;
       document.getElementById('fcSubjectBadge').textContent = `📚 ${card.subject || 'Study'}`;
       document.getElementById('fcCardBodyText').textContent = fcFlipped ? card.a : card.q;
-      document.getElementById('fcMasteredTag').textContent = card.mastered ? 'Status: Mastered ✓' : 'Status: Learning';
-      document.getElementById('homeNextCardPreview').textContent = card.q;
+      document.getElementById('fcMasteredTag').textContent = card.mastered ? 'Status: Mastered ✓' : 'Status: Needs Review';
+      document.getElementById('homeNextCardPreview').textContent = allDeck.find(c => !c.mastered)?.q || allDeck[0].q;
     }
 
     function flipActiveFlashcard() {
+      if (!getFilteredFlashcards().length) return;
       fcFlipped = !fcFlipped;
       nativeVibrate(10);
       renderFlashcards();
@@ -2433,9 +2902,10 @@
     }
 
     function markFlashcardStatus(isMastered) {
-      const deck = state.flashcards || [];
+      const deck = getFilteredFlashcards();
       if (!deck.length) return;
-      deck[fcIndex].mastered = isMastered;
+      const card = deck[fcIndex % deck.length];
+      card.mastered = isMastered;
       fcIndex += 1;
       fcFlipped = false;
       renderFlashcards();
@@ -2448,22 +2918,26 @@
       e.preventDefault();
       const q = document.getElementById('fcNewQuestion').value.trim();
       const a = document.getElementById('fcNewAnswer').value.trim();
+      const subjEl = document.getElementById('fcNewSubject');
+      const subject = (subjEl && subjEl.value) ? subjEl.value : (state.activeSubject || 'Study');
       if (!q || !a) return;
       state.flashcards = state.flashcards || [];
-      state.flashcards.push({ id: 'fc_' + Date.now(), subject: state.activeSubject || 'Study', q, a, mastered: false });
+      state.flashcards.push({ id: 'fc_' + Date.now(), subject, q, a, mastered: false });
       document.getElementById('fcNewQuestion').value = '';
       document.getElementById('fcNewAnswer').value = '';
+      fcFilter = 'all';
       fcIndex = state.flashcards.length - 1;
       fcFlipped = false;
-      renderFlashcards();
+      setFlashcardFilter('all', state.flashcards.length - 1);
       saveState();
       showToast('Flashcard saved offline 🃏');
     }
 
     function deleteCurrentFlashcard() {
-      const deck = state.flashcards || [];
+      const deck = getFilteredFlashcards();
       if (!deck.length) return;
-      deck.splice(fcIndex, 1);
+      const target = deck[fcIndex % deck.length];
+      state.flashcards = (state.flashcards || []).filter(c => c.id !== target.id);
       fcFlipped = false;
       renderFlashcards();
       saveState();
@@ -2551,8 +3025,44 @@
       const todayKey = getLocalDateKey();
       const todayMins = state.statsByDate[todayKey]?.focusMins || 0;
       const score = computeFocusScore();
+      const best = calculateBestStreak();
+      const lifeMins = getLifetimeFocusMins();
       document.getElementById('statTodayMins').textContent = `${todayMins}m`;
       document.getElementById('statFocusScore').textContent = `${score}/100`;
+      const bestEl = document.getElementById('statBestStreak');
+      if (bestEl) bestEl.textContent = `🏅 ${best}d`;
+      const lifeEl = document.getElementById('statLifetimeHrs');
+      if (lifeEl) {
+        lifeEl.textContent = lifeMins >= 60 ? `${(lifeMins / 60).toFixed(1)}h` : `${lifeMins}m`;
+      }
+
+      // 7-day weekly bar chart
+      const chartEl = document.getElementById('weeklyBarChart');
+      const weekTotalEl = document.getElementById('weeklyBarTotal');
+      if (chartEl) {
+        const baseW = new Date();
+        baseW.setHours(12, 0, 0, 0);
+        const days = [];
+        let maxW = 30, sumW = 0;
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(baseW);
+          d.setDate(baseW.getDate() - i);
+          const m = state.statsByDate[getLocalDateKey(d)]?.focusMins || 0;
+          sumW += m;
+          if (m > maxW) maxW = m;
+          days.push({ lbl: d.toLocaleDateString(undefined, { weekday: 'short' }), m, isToday: i === 0 });
+        }
+        if (weekTotalEl) weekTotalEl.textContent = `${sumW}m total`;
+        chartEl.innerHTML = days.map(day => {
+          const pct = day.m === 0 ? 6 : Math.max(10, Math.round((day.m / maxW) * 100));
+          const barCls = day.m === 0 ? 'bg-white/15' : day.isToday ? 'bg-gradient-to-t from-violet-500 to-amber-300' : 'bg-gradient-to-t from-violet-600 to-fuchsia-400';
+          return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[10px] font-mono text-white/65">${day.m}</span>
+            <div class="w-full max-w-[28px] rounded-t-lg rounded-b-sm ${barCls} transition-all duration-300" style="height:${pct}%"></div>
+            <span class="text-[10px] font-bold ${day.isToday ? 'text-amber-300' : 'text-white/55'}">${day.lbl}</span>
+          </div>`;
+        }).join('');
+      }
 
       let cellsHtml = '';
       const base = new Date();
@@ -2609,7 +3119,11 @@
       };
       const code = 'FLOCUS:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       copyTextSafe(code);
-      showToast('Challenge code copied! Send to friends 📤');
+      nativeShareText(
+        `🏆 Join my Flocus Plus Arena!\n${state.userName}: ${payload.weeklyMins}m this week • ${payload.streak}d streak • Score ${payload.score}/100\n\nPaste this code to sync:\n${code}`,
+        'Flocus Plus Challenge Code'
+      );
+      showToast('Challenge code ready to share 📤');
     }
 
     function importFriendChallengeCode() {
@@ -3048,28 +3562,150 @@
       return streak;
     }
 
+    function calculateBestStreak() {
+      const keys = Object.keys(state.statsByDate || {})
+        .filter(k => (state.statsByDate[k]?.focusMins || 0) > 0)
+        .sort();
+      let best = 0, run = 0, prevMs = null;
+      for (const k of keys) {
+        const [y, m, d] = k.split('-').map(Number);
+        const curMs = new Date(y, m - 1, d, 12, 0, 0).getTime();
+        if (prevMs !== null && Math.round((curMs - prevMs) / 86400000) === 1) run++;
+        else run = 1;
+        if (run > best) best = run;
+        prevMs = curMs;
+      }
+      const saved = Number(state.bestStreak) || 0;
+      if (best > saved) state.bestStreak = best;
+      return Math.max(best, saved);
+    }
+
+    function getLifetimeFocusMins() {
+      return Object.values(state.statsByDate || {}).reduce((acc, day) => acc + (Number(day?.focusMins) || 0), 0);
+    }
+
     function updateStreakBadges() {
       const s = calculateStreak();
+      const best = calculateBestStreak();
       document.getElementById('topStreakCount').textContent = `${s}d`;
       document.getElementById('statStreakDays').textContent = `🔥 ${s}d`;
+      const bestEl = document.getElementById('statBestStreak');
+      if (bestEl) bestEl.textContent = `🏅 ${best}d`;
       document.getElementById('watchFaceStreak').textContent = `🔥 ${s}d Streak`;
     }
 
-    const QUOTES = [
-      '“Discipline is choosing between what you want now and what you want most.”',
-      '“Focus is saying no to a hundred other good ideas.”',
-      '“One hour of deep, uninterrupted flow beats four hours of distracted work.”',
-      '“You do not rise to the level of your goals; you fall to the level of your systems.”'
+    const BUILTIN_QUOTES = [
+      { id: 'bq1', text: 'Discipline is choosing between what you want now and what you want most.', author: 'Abraham Lincoln' },
+      { id: 'bq2', text: 'Focus is saying no to a hundred other good ideas.', author: 'Steve Jobs' },
+      { id: 'bq3', text: 'One hour of deep, uninterrupted flow beats four hours of distracted work.', author: 'Cal Newport' },
+      { id: 'bq4', text: 'You do not rise to the level of your goals; you fall to the level of your systems.', author: 'James Clear' },
+      { id: 'bq5', text: 'Small daily improvements over time lead to stunning results.', author: 'Robin Sharma' }
     ];
-    let qIdx = 0;
-    function cycleQuote() {
-      qIdx = (qIdx + 1) % QUOTES.length;
-      document.getElementById('homeQuoteText').textContent = QUOTES[qIdx];
-      document.getElementById('focusQuoteText').textContent = QUOTES[qIdx];
+
+    function getAllQuotes() {
+      const custom = (state.customQuotes || []).map(q => ({ ...q, custom: true }));
+      const builtIn = BUILTIN_QUOTES.map(q => ({ ...q, custom: false }));
+      return [...custom, ...builtIn];
     }
+
+    function renderActiveQuote() {
+      const all = getAllQuotes();
+      const idx = all.length ? ((Number(state.activeQuoteIdx) || 0) % all.length + all.length) % all.length : 0;
+      const q = all[idx] || BUILTIN_QUOTES[0];
+      const formatted = `“${q.text}”`;
+      document.getElementById('homeQuoteText').textContent = formatted;
+      document.getElementById('focusQuoteText').textContent = q.author ? `${formatted} — ${q.author}` : formatted;
+      const authorEl = document.getElementById('homeQuoteAuthor');
+      if (authorEl) authorEl.textContent = q.author ? `— ${q.author}` : '';
+    }
+
+    function cycleQuote() {
+      const all = getAllQuotes();
+      state.activeQuoteIdx = ((Number(state.activeQuoteIdx) || 0) + 1) % all.length;
+      renderActiveQuote();
+      saveState();
+    }
+
     function copyActiveQuote() {
-      copyTextSafe(document.getElementById('homeQuoteText').textContent);
+      const text = document.getElementById('homeQuoteText').textContent;
+      const author = document.getElementById('homeQuoteAuthor')?.textContent || '';
+      copyTextSafe(author ? `${text} ${author}` : text);
       showToast('Quote copied 📋');
+    }
+
+    function shareActiveQuote() {
+      const text = document.getElementById('homeQuoteText').textContent;
+      const author = document.getElementById('homeQuoteAuthor')?.textContent || '';
+      nativeShareText(`${text}${author ? ' ' + author : ''}\n\n— Shared from Flocus Plus`, 'Flocus Plus Quote');
+    }
+
+    function addCustomQuote(e) {
+      e.preventDefault();
+      const textEl = document.getElementById('newQuoteText');
+      const authorEl = document.getElementById('newQuoteAuthor');
+      const text = textEl.value.trim().slice(0, 220);
+      if (!text) return;
+      const author = authorEl.value.trim().slice(0, 60) || state.userName || 'You';
+      state.customQuotes = state.customQuotes || [];
+      state.customQuotes.unshift({ id: 'cq_' + Date.now(), text, author });
+      state.activeQuoteIdx = 0;
+      textEl.value = '';
+      authorEl.value = '';
+      renderActiveQuote();
+      renderQuotesLibrary();
+      saveState();
+      showToast('Custom quote saved & pinned ✨');
+    }
+
+    function pinQuoteAt(idx) {
+      state.activeQuoteIdx = idx;
+      renderActiveQuote();
+      renderQuotesLibrary();
+      saveState();
+      showToast('Quote pinned to dashboard 📌');
+    }
+
+    function deleteCustomQuote(id) {
+      state.customQuotes = (state.customQuotes || []).filter(q => q.id !== id);
+      state.activeQuoteIdx = 0;
+      renderActiveQuote();
+      renderQuotesLibrary();
+      saveState();
+      showToast('Quote deleted');
+    }
+
+    function renderQuotesLibrary() {
+      const box = document.getElementById('quotesLibraryList');
+      if (!box) return;
+      const all = getAllQuotes();
+      const activeIdx = all.length ? ((Number(state.activeQuoteIdx) || 0) % all.length + all.length) % all.length : 0;
+      box.innerHTML = all.map((q, idx) => `
+        <div class="p-3 rounded-2xl border flex items-start justify-between gap-2.5 ${idx === activeIdx ? 'bg-violet-500/20 border-violet-400/40' : 'bg-white/5 border-white/10'}">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs leading-relaxed">“${escapeHtml(q.text)}”</p>
+            <p class="text-[10px] text-white/60 mt-1">— ${escapeHtml(q.author || 'Unknown')}${q.custom ? ' • Custom' : ''}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="pinQuoteAt(${idx})" class="px-2 py-1 rounded-lg ${idx === activeIdx ? 'bg-violet-500 text-white' : 'bg-white/10 hover:bg-white/20'} text-[10px] font-bold">${idx === activeIdx ? 'Pinned' : 'Pin'}</button>
+            ${q.custom ? `<button type="button" onclick="deleteCustomQuote('${escapeHtml(q.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[10px] font-bold">✕</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function shareDailySummary() {
+      const todayKey = getLocalDateKey();
+      const today = state.statsByDate[todayKey] || { focusMins: 0, tasksDone: 0, sessions: 0 };
+      const streak = calculateStreak();
+      const score = computeFocusScore();
+      const msg = [
+        `🔥 Flocus Plus — Daily Focus Summary (${todayKey})`,
+        `⏱️ Focus Today: ${today.focusMins} / ${state.dailyGoalMins || 60} mins`,
+        `🍅 Sessions: ${today.sessions || 0}  •  ✅ Tasks Done: ${today.tasksDone || 0}`,
+        `🔥 Streak: ${streak}d (Best: ${calculateBestStreak()}d)`,
+        `🎯 Focus Score: ${score}/100`
+      ].join('\n');
+      nativeShareText(msg, 'Flocus Plus Daily Summary');
     }
 
     function copyTextSafe(text) {
@@ -3173,6 +3809,7 @@
       state.flipClock = document.getElementById('setFlipClock').checked;
       state.use24Hour = document.getElementById('set24Hour').checked;
       state.autoSoundFocus = document.getElementById('setAutoSoundFocus').checked;
+      state.autoStartPhase = document.getElementById('setAutoStartPhase').checked;
       state.taskInPip = document.getElementById('setTaskInPip').checked;
       state.keepAwake = document.getElementById('setKeepAwake').checked;
       if (timer.running) nativeKeepScreenOn(state.keepAwake);
@@ -3322,18 +3959,34 @@
     });
 
     function initApp() {
+      // Ensure backward compatibility with v1.0 saved profiles
+      if (!Array.isArray(state.customSubjects) || !state.customSubjects.length) {
+        state.customSubjects = JSON.parse(JSON.stringify(defaultState.customSubjects));
+      }
+      if (!Array.isArray(state.customSoundPresets)) state.customSoundPresets = [];
+      if (!Array.isArray(state.customQuotes)) state.customQuotes = [];
+      if (typeof state.masterVolume !== 'number') state.masterVolume = 100;
+      if (typeof state.bestStreak !== 'number') state.bestStreak = 0;
+
       syncAllAvatarSlots();
       updateClockDisplays();
       updateDailyGoalUI();
       updateStreakBadges();
       updateMilestoneUI();
       renderSubjectTags();
+      renderCustomSubjectsManager();
+      renderFlashcardSubjectSelect();
       renderTallyIcons();
       renderTasks();
       renderFlashcards();
       renderThemesGrid();
       renderSoundscapeList();
+      renderCustomSoundPresets();
+      updateMasterVolumeUI();
+      updateSleepTimerUI();
       renderPinnedPlaylists();
+      renderActiveQuote();
+      renderQuotesLibrary();
       renderGoatBoost();
       renderStatsPanel();
       renderFriendsLeaderboard();
@@ -3350,6 +4003,7 @@
       document.getElementById('setFlipClock').checked = !!state.flipClock;
       document.getElementById('set24Hour').checked = !!state.use24Hour;
       document.getElementById('setAutoSoundFocus').checked = !!state.autoSoundFocus;
+      document.getElementById('setAutoStartPhase').checked = !!state.autoStartPhase;
       document.getElementById('setTaskInPip').checked = state.taskInPip !== false;
       document.getElementById('setBrowserNotifs').checked = state.browserNotifs !== false;
       document.getElementById('setKeepAwake').checked = state.keepAwake !== false;

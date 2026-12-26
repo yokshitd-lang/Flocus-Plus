@@ -3,4 +3,6 @@
     <string name="app_name">Flocus Plus</string>
     <string name="notif_channel_name">Focus Timer Alerts</string>
     <string name="notif_channel_desc">Notifications when focus sprints and breaks finish</string>
+    <string name="notif_ongoing_channel_name">Live Focus Timer</string>
+    <string name="notif_ongoing_channel_desc">Quiet ongoing timer status while a focus session is active</string>
 </resources>
